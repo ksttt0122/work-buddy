@@ -63,8 +63,8 @@ $script:Quotes = @(
 # ---------- 尺寸档位 ----------
 $script:Sizes = @{
     mini  = @{ w = 254; h = 158 }
-    mid   = @{ w = 332; h = 492 }
-    large = @{ w = 404; h = 518 }
+    mid   = @{ w = 332; h = 420 }
+    large = @{ w = 404; h = 446 }
 }
 $script:SettingsBox = @{ w = 340; h = 742 }
 
@@ -83,8 +83,8 @@ function New-DefaultCfg {
         autoStart     = $false
         size          = 'mid'
         sizePrev      = 'mid'
-        theme         = 'orange'
-        themeCustom   = '#FF9AAE'
+        theme         = 'tomato'
+        themeCustom   = '#E5604E'
         glass         = 'solid'
         blurBg        = $true
         bgImage       = ''
@@ -346,6 +346,7 @@ $xamlText = @'
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
         Background="Transparent" Topmost="True" ShowInTaskbar="False"
         WindowStartupLocation="Manual" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
         FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="12">
   <Window.Resources>
     <LinearGradientBrush x:Key="CardBg" StartPoint="0,0" EndPoint="1,1">
@@ -365,18 +366,24 @@ $xamlText = @'
     <SolidColorBrush x:Key="PerkLabel" Color="#8FAF9F"/>
     <SolidColorBrush x:Key="PerkTitle" Color="#3C5A4C"/>
     <SolidColorBrush x:Key="PerkSub" Color="#9DBAAB"/>
+    <SolidColorBrush x:Key="ChipWork" Color="#FFEFDF"/>
+    <SolidColorBrush x:Key="ChipRest" Color="#EFF2EF"/>
+    <SolidColorBrush x:Key="ChipDone" Color="#E7F5EC"/>
+    <SolidColorBrush x:Key="ChipIdle" Color="#F1EFF8"/>
     <LinearGradientBrush x:Key="AccentGrad" StartPoint="0.1,0" EndPoint="0.85,1">
       <GradientStop Color="#FFC9A8" Offset="0"/>
       <GradientStop Color="#FF8D6B" Offset="1"/>
     </LinearGradientBrush>
+    <SolidColorBrush x:Key="BarTrack" Color="#F6EBE0"/>
+    <SolidColorBrush x:Key="SoftBtn" Color="#F7EEE5"/>
     <Style x:Key="ShadowCard" TargetType="Border">
-      <Setter Property="CornerRadius" Value="26"/>
+      <Setter Property="CornerRadius" Value="28"/>
       <Setter Property="BorderBrush" Value="#FFFFFF"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="Background" Value="{StaticResource CardBg}"/>
+      <Setter Property="Background" Value="{DynamicResource CardBg}"/>
       <Setter Property="Effect">
         <Setter.Value>
-          <DropShadowEffect BlurRadius="24" ShadowDepth="3" Direction="270" Color="#4A3520" Opacity="0.20"/>
+          <DropShadowEffect BlurRadius="26" ShadowDepth="2" Direction="270" Color="#5A3B34" Opacity="0.16"/>
         </Setter.Value>
       </Setter>
     </Style>
@@ -443,11 +450,11 @@ $xamlText = @'
       <Setter Property="Padding" Value="8,0"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
       <Setter Property="Foreground" Value="#4A3F38"/>
-      <Setter Property="CaretBrush" Value="#FF8259"/>
+      <Setter Property="CaretBrush" Value="{DynamicResource Accent}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="TextBox">
-            <Border x:Name="Bd" CornerRadius="10" Background="#FFFFFF" BorderBrush="#EDE3D8" BorderThickness="1">
+            <Border x:Name="Bd" CornerRadius="10" Background="#FFFFFF" BorderBrush="#F0DED7" BorderThickness="1">
               <ScrollViewer x:Name="PART_ContentHost" Margin="8,0" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -502,7 +509,7 @@ $xamlText = @'
       <Setter Property="Width" Value="26"/>
       <Setter Property="Height" Value="26"/>
       <Setter Property="CornerRadius" Value="13"/>
-      <Setter Property="Background" Value="#F7EEE5"/>
+      <Setter Property="Background" Value="{DynamicResource SoftBtn}"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Style.Triggers>
         <Trigger Property="IsMouseOver" Value="True">
@@ -524,7 +531,7 @@ $xamlText = @'
     <Border x:Name="Card" Style="{StaticResource ShadowCard}">
       <Grid>
         <!-- 玻璃质感装饰层（不挡点击） -->
-        <Border x:Name="GlassTop" CornerRadius="26" IsHitTestVisible="False" Visibility="Collapsed">
+        <Border x:Name="GlassTop" CornerRadius="28" IsHitTestVisible="False" Visibility="Collapsed">
           <Border.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="0.25,1">
               <GradientStop Color="#52FFFFFF" Offset="0"/>
@@ -533,7 +540,7 @@ $xamlText = @'
             </LinearGradientBrush>
           </Border.Background>
         </Border>
-        <Border x:Name="GlassBand" CornerRadius="26" IsHitTestVisible="False" Visibility="Collapsed">
+        <Border x:Name="GlassBand" CornerRadius="28" IsHitTestVisible="False" Visibility="Collapsed">
           <Border.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
               <GradientStop Color="#00FFFFFF" Offset="0"/>
@@ -543,7 +550,7 @@ $xamlText = @'
             </LinearGradientBrush>
           </Border.Background>
         </Border>
-        <Border x:Name="GlassFoot" CornerRadius="26" IsHitTestVisible="False" Visibility="Collapsed"
+        <Border x:Name="GlassFoot" CornerRadius="28" IsHitTestVisible="False" Visibility="Collapsed"
                 VerticalAlignment="Bottom" Height="95">
           <Border.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -553,40 +560,32 @@ $xamlText = @'
           </Border.Background>
         </Border>
 
-      <StackPanel Margin="18,14,18,16">
-        <!-- 头部 -->
+<StackPanel Margin="18,12,18,14">
+        <!-- 头部：头像 + 名字 + 状态 -->
         <Grid x:Name="DragArea" Height="42" Background="Transparent">
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Grid x:Name="MascotHost" Width="40" Height="40" VerticalAlignment="Center" Background="Transparent" Cursor="Hand">
-              <Grid.RenderTransform>
-                <TranslateTransform x:Name="MascotShift" X="0" Y="0"/>
-              </Grid.RenderTransform>
-              <Canvas Width="40" Height="40">
-                <Ellipse Canvas.Left="0" Canvas.Top="0" Width="40" Height="40" Fill="{DynamicResource AccentGrad}"/>
-                <Ellipse Canvas.Left="5" Canvas.Top="4" Width="20" Height="14" Fill="#2EFFFFFF"/>
-                <Ellipse x:Name="EyeL" Canvas.Left="12" Canvas.Top="16" Width="5" Height="6" Fill="#4C3A31">
-                  <Ellipse.RenderTransform>
-                    <ScaleTransform x:Name="EyeLScale" ScaleX="1" ScaleY="1" CenterX="2.5" CenterY="3"/>
-                  </Ellipse.RenderTransform>
-                </Ellipse>
-                <Ellipse x:Name="EyeR" Canvas.Left="23" Canvas.Top="16" Width="5" Height="6" Fill="#4C3A31">
-                  <Ellipse.RenderTransform>
-                    <ScaleTransform x:Name="EyeRScale" ScaleX="1" ScaleY="1" CenterX="2.5" CenterY="3"/>
-                  </Ellipse.RenderTransform>
-                </Ellipse>
-                <Ellipse Canvas.Left="7" Canvas.Top="24" Width="7" Height="4" Fill="#FF9C86" Opacity="0.7"/>
-                <Ellipse Canvas.Left="26" Canvas.Top="24" Width="7" Height="4" Fill="#FF9C86" Opacity="0.7"/>
-                <Path Stroke="#4C3A31" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                      Data="M 16,25 Q 20,29.5 24,25"/>
-              </Canvas>
-            </Grid>
-            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-              <TextBlock Text="工作搭子" FontSize="15" FontWeight="SemiBold" Foreground="#2F2A26"/>
-              <TextBlock x:Name="TxtSub" Text="每一秒都在偷偷进账" FontSize="10" Foreground="#B3A79E" Margin="0,2,0,0"/>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+            <Border Width="32" Height="32" CornerRadius="16" Background="#FFF1E6" BorderBrush="#F6C7BA" BorderThickness="1.5" ClipToBounds="True">
+              <Image x:Name="HeadPet" Stretch="Uniform" RenderTransformOrigin="0.5,0.5">
+                <Image.RenderTransform>
+                  <TransformGroup>
+                    <ScaleTransform ScaleX="1.6" ScaleY="1.6"/>
+                    <TranslateTransform Y="-7"/>
+                  </TransformGroup>
+                </Image.RenderTransform>
+              </Image>
+            </Border>
+            <StackPanel Margin="8,1,0,0" VerticalAlignment="Top">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="番茄酱" FontSize="14" FontWeight="SemiBold" Foreground="#3D3029"/>
+                <Border x:Name="ChipState" CornerRadius="7" Padding="6,0.5" Background="{DynamicResource ChipWork}" Margin="6,0,0,0" VerticalAlignment="Center">
+                  <TextBlock x:Name="TxtState" Text="上班中" FontSize="8.5" Foreground="{DynamicResource AccentDeep}"/>
+                </Border>
+              </StackPanel>
+              <TextBlock x:Name="TxtSub" Text="今天也辛苦啦" FontSize="9.5" Foreground="#C0AFA3" Margin="0,3,0,0"/>
             </StackPanel>
           </StackPanel>
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-            <Border x:Name="BtnSettings" Style="{StaticResource IconBtn}" Margin="0,0,7,0">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+            <Border x:Name="BtnSettings" Style="{StaticResource IconBtn}" Margin="0,0,6,0">
               <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE713;"/>
             </Border>
             <Border x:Name="BtnClose" Style="{StaticResource IconBtn}">
@@ -618,100 +617,212 @@ $xamlText = @'
           </Border>
         </Grid>
 
-        <!-- 日期 / 入职天数 -->
-        <StackPanel Orientation="Horizontal" Margin="2,8,2,0">
-          <TextBlock x:Name="TxtDate" Text="1月1日 周一" FontSize="10.5" Foreground="#B3A79E"/>
-          <TextBlock x:Name="TxtHire" Text="" FontSize="10.5" Foreground="{DynamicResource AccentPale}" Margin="7,0,0,0"/>
-        </StackPanel>
+        <!-- 主区：左标题/台词/进度/数据 + 右角色 -->
+        <Grid Margin="0,9,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
 
-        <!-- 今日已赚 -->
-        <StackPanel Margin="0,10,0,0">
-          <TextBlock Text="今日已赚" FontSize="10.5" Foreground="#B3A79E" Margin="2,0,0,1"/>
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
-            <TextBlock Text="¥" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource AccentSoft}" VerticalAlignment="Bottom" Margin="0,0,4,8"/>
-            <TextBlock x:Name="TxtToday" Text="0.000" FontSize="40" FontWeight="Bold"
-                       FontFamily="Bahnschrift, Segoe UI" Foreground="#2F2A26"/>
+          <StackPanel Grid.Column="0" VerticalAlignment="Top" Margin="2,0,0,0">
+            <TextBlock x:Name="TxtBig" Text="赚钱中！" FontSize="30" FontWeight="Bold"
+                       FontFamily="Microsoft YaHei UI, Segoe UI" Foreground="{DynamicResource Accent}"
+                       TextWrapping="NoWrap"/>
+
+            <Grid Margin="0,8,0,0">
+              <StackPanel Orientation="Horizontal">
+                <Border Width="2" Height="12" CornerRadius="1" Background="{DynamicResource AccentPale}" Opacity="0.75" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TxtPetLine" Text="每一秒都在偷偷进账" FontSize="10" Foreground="#B58E82"
+                           Margin="7,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+            </Grid>
+
+            <Grid x:Name="BarTrack" Height="11" Margin="0,12,0,0" VerticalAlignment="Top">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.0001*"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <Border Grid.ColumnSpan="2" Background="{DynamicResource BarTrack}" CornerRadius="5.5"/>
+              <Border x:Name="BarFill" Grid.Column="0" CornerRadius="5.5" Background="{DynamicResource BarFillBg}"/>
+            </Grid>
+
+            <Grid Margin="1,8,1,0">
+              <TextBlock x:Name="TxtStart" Text="09:00 上班" FontSize="9.5" Foreground="#BFAFA2" HorizontalAlignment="Left"/>
+              <TextBlock x:Name="TxtPct" Text="0%" FontSize="9.5" Foreground="#C9B9AC" HorizontalAlignment="Center"/>
+              <TextBlock x:Name="TxtEnd" Text="18:00 下班" FontSize="9.5" Foreground="#BFAFA2" HorizontalAlignment="Right"/>
+            </Grid>
+
+            <Grid Margin="1,4,1,0">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                <Image x:Name="DecoMoney" Width="14" Height="14" Margin="0,0,4,5" Stretch="Uniform" VerticalAlignment="Bottom" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="¥" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentSoft}" VerticalAlignment="Bottom" Margin="0,0,2,4"/>
+                <TextBlock x:Name="TxtToday" Text="0.000" FontSize="27" FontWeight="Bold"
+                           FontFamily="Bahnschrift, Segoe UI" Foreground="#3A2E26"/>
+              </StackPanel>
+              <TextBlock x:Name="TxtCountdown" Text="00:00:00" FontSize="15" FontWeight="Bold"
+                         FontFamily="Bahnschrift, Segoe UI" Foreground="{DynamicResource AccentDeep}"
+                         HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+            </Grid>
+
+            <!-- 隐藏占位（保留代码引用，不参与视觉） -->
+            <TextBlock x:Name="TxtCdLabel" Text="" FontSize="1" Visibility="Collapsed"/>
+            <TextBlock x:Name="TxtCdHint" Text="" FontSize="1" Visibility="Collapsed"/>
+            <Image x:Name="DecoTitle" Width="1" Height="1" Visibility="Collapsed"/>
           </StackPanel>
-        </StackPanel>
 
-        <!-- 本月 / 累计 -->
-        <Grid Margin="2,7,2,0">
-          <TextBlock x:Name="TxtMonth" Text="本月 ¥0" FontSize="10.5" Foreground="#B3A79E" HorizontalAlignment="Left"/>
-          <TextBlock x:Name="TxtTotal" Text="累计 ¥0" FontSize="10.5" Foreground="{DynamicResource AccentDeep}" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+          <!-- 角色 -->
+          <Grid Grid.Column="1" Width="96" VerticalAlignment="Top" Margin="2,0,0,0">
+            <Ellipse Width="92" Height="92" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,6,0,0" IsHitTestVisible="False">
+              <Ellipse.Fill>
+                <RadialGradientBrush>
+                  <GradientStop Color="#FCE9D6" Offset="0"/>
+                  <GradientStop Color="#00FCE9D6" Offset="1"/>
+                </RadialGradientBrush>
+              </Ellipse.Fill>
+            </Ellipse>
+            <Image x:Name="PetLayer" Width="92" Height="92" Stretch="Uniform" Cursor="Hand" ToolTip="点我换个表情"
+                   RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.78">
+              <Image.RenderTransform>
+                <ScaleTransform x:Name="PetScale" ScaleX="1" ScaleY="1"/>
+              </Image.RenderTransform>
+            </Image>
+            <Image x:Name="DecoStar" Width="15" Height="15" HorizontalAlignment="Right" VerticalAlignment="Top"
+                   Margin="0,12,4,0" Stretch="Uniform" Opacity="0.95" IsHitTestVisible="False"
+                   RenderOptions.BitmapScalingMode="HighQuality"/>
+            <Image x:Name="DecoTomato" Width="17" Height="17" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                   Margin="3,0,0,10" Stretch="Uniform" Opacity="0.9" IsHitTestVisible="False"
+                   RenderOptions.BitmapScalingMode="HighQuality"/>
+          </Grid>
         </Grid>
 
         <!-- 薪资拆解 -->
-        <UniformGrid Columns="3" Margin="0,14,0,0">
-          <Border Background="{DynamicResource TintCard}" CornerRadius="14" Padding="10,7" Margin="0,0,5,0">
+        <UniformGrid Columns="3" Margin="0,13,0,0">
+          <Border Background="{DynamicResource TintCard}" CornerRadius="13" Padding="9,6" Margin="0,0,4,0">
             <StackPanel>
-              <TextBlock Text="时薪" FontSize="10" Foreground="#B3A79E"/>
-              <TextBlock x:Name="TxtHour" Text="¥0" FontSize="12.5" FontWeight="SemiBold" Foreground="#5C4F46" Margin="0,1,0,0"/>
+              <StackPanel Orientation="Horizontal">
+                <Image x:Name="DecoHour" Width="9" Height="9" Margin="0,0,3,0" Stretch="Uniform" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="时薪" FontSize="9" Foreground="#C0B0A4"/>
+              </StackPanel>
+              <TextBlock x:Name="TxtHour" Text="¥0" FontSize="11.5" FontWeight="SemiBold" Foreground="#5C4F46" Margin="0,1,0,0"/>
             </StackPanel>
           </Border>
-          <Border Background="{DynamicResource TintCard}" CornerRadius="14" Padding="10,7" Margin="2.5,0">
+          <Border Background="{DynamicResource TintCard}" CornerRadius="13" Padding="9,6" Margin="2,0,2,0">
             <StackPanel>
-              <TextBlock Text="分薪" FontSize="10" Foreground="#B3A79E"/>
-              <TextBlock x:Name="TxtMin" Text="¥0" FontSize="12.5" FontWeight="SemiBold" Foreground="#5C4F46" Margin="0,1,0,0"/>
+              <StackPanel Orientation="Horizontal">
+                <Image x:Name="DecoMinPay" Width="9" Height="9" Margin="0,0,3,0" Stretch="Uniform" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="分薪" FontSize="9" Foreground="#C0B0A4"/>
+              </StackPanel>
+              <TextBlock x:Name="TxtMin" Text="¥0" FontSize="11.5" FontWeight="SemiBold" Foreground="#5C4F46" Margin="0,1,0,0"/>
             </StackPanel>
           </Border>
-          <Border Background="{DynamicResource TintCard}" CornerRadius="14" Padding="10,7" Margin="5,0,0,0">
+          <Border Background="{DynamicResource TintCard}" CornerRadius="13" Padding="9,6" Margin="4,0,0,0">
             <StackPanel>
-              <TextBlock Text="秒薪" FontSize="10" Foreground="#B3A79E"/>
-              <TextBlock x:Name="TxtSec" Text="¥0" FontSize="12.5" FontWeight="SemiBold" Foreground="#5C4F46" Margin="0,1,0,0"/>
+              <StackPanel Orientation="Horizontal">
+                <Image x:Name="DecoSecPay" Width="9" Height="9" Margin="0,0,3,0" Stretch="Uniform" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="秒薪" FontSize="9" Foreground="#C0B0A4"/>
+              </StackPanel>
+              <TextBlock x:Name="TxtSec" Text="¥0" FontSize="11.5" FontWeight="SemiBold" Foreground="#5C4F46" Margin="0,1,0,0"/>
             </StackPanel>
           </Border>
         </UniformGrid>
 
-        <!-- 进度条 -->
-        <Grid Margin="2,15,2,0">
-          <Grid x:Name="BarTrack" Height="9" VerticalAlignment="Top">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="0.0001*"/>
-              <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <Border Grid.ColumnSpan="2" Background="#F2E8DD" CornerRadius="4.5"/>
-            <Border x:Name="BarFill" Grid.Column="0" CornerRadius="4.5" Background="{DynamicResource BarFillBg}"/>
-          </Grid>
-          <Grid Margin="0,28,0,0">
-            <TextBlock x:Name="TxtStart" Text="09:00 上班" FontSize="10" Foreground="#B3A79E" HorizontalAlignment="Left"/>
-            <TextBlock x:Name="TxtPct" Text="共 8 小时" FontSize="10" Foreground="#A08F82" HorizontalAlignment="Center"/>
-            <TextBlock x:Name="TxtEnd" Text="18:00 下班" FontSize="10" Foreground="#B3A79E" HorizontalAlignment="Right"/>
-          </Grid>
+        <!-- 本月 / 累计 -->
+        <Grid Margin="2,8,2,0">
+          <TextBlock x:Name="TxtMonth" Text="本月 ¥0" FontSize="10" Foreground="#C4B5A8" HorizontalAlignment="Left"/>
+          <TextBlock x:Name="TxtTotal" Text="累计 ¥0" FontSize="10" Foreground="{DynamicResource AccentDeep}" HorizontalAlignment="Right" FontWeight="SemiBold"/>
         </Grid>
 
-        <!-- 下班倒计时 -->
-        <Border Background="{DynamicResource TintCard}" CornerRadius="18" Padding="14,10" Margin="0,18,0,0">
+        <!-- 成就 -->
+        <Border Background="{DynamicResource PerkBg}" CornerRadius="16" Padding="12,8" Margin="0,9,0,0">
           <Grid>
-            <StackPanel>
-              <TextBlock x:Name="TxtCdLabel" Text="距离下班" FontSize="10.5" Foreground="{DynamicResource AccentDeep}"/>
-              <TextBlock x:Name="TxtCountdown" Text="00:00:00" FontSize="24" FontWeight="Bold"
-                         FontFamily="Bahnschrift, Segoe UI" Foreground="#3B2E25" Margin="0,1,0,0"/>
-            </StackPanel>
-            <TextBlock x:Name="TxtCdHint" Text="今日进度 0%" FontSize="10.5" Foreground="{DynamicResource AccentDeep}"
-                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            <Image x:Name="DecoPerkMark" Width="54" Height="54" Stretch="Uniform" Opacity="0.10"
+                   HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,2,-12"
+                   IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality">
+              <Image.RenderTransform><RotateTransform Angle="-12"/></Image.RenderTransform>
+            </Image>
+          <StackPanel>
+            <Grid>
+              <TextBlock x:Name="TxtPerk" Text="还没开张，再等等…" FontSize="13.5" FontWeight="SemiBold"
+                         Foreground="{DynamicResource PerkTitle}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" Margin="0,0,44,0"/>
+              <TextBlock x:Name="TxtPerkCount" Text="0 / 30" FontSize="9" Foreground="{DynamicResource PerkSub}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+            <TextBlock x:Name="TxtNext" Text="再赚 ¥1.00 解锁 一瓶矿泉水" FontSize="10.5" Foreground="{DynamicResource PerkLabel}" Margin="0,3,0,0"/>
+          </StackPanel>
           </Grid>
         </Border>
 
-        <!-- 成就 -->
-        <Border Background="{DynamicResource PerkBg}" CornerRadius="18" Padding="14,10" Margin="0,10,0,0">
-          <StackPanel>
-            <Grid>
-              <TextBlock Text="今日已赚到" FontSize="10.5" Foreground="{DynamicResource PerkLabel}"/>
-              <TextBlock x:Name="TxtPerkCount" Text="0 / 30" FontSize="10" Foreground="{DynamicResource PerkSub}" HorizontalAlignment="Right"/>
-            </Grid>
-            <TextBlock x:Name="TxtPerk" Text="还没开张，再等等…" FontSize="15" FontWeight="SemiBold"
-                       Foreground="{DynamicResource PerkTitle}" Margin="0,3,0,0"/>
-            <TextBlock x:Name="TxtNext" Text="再赚 ¥1.00 解锁 一瓶矿泉水" FontSize="10.5" Foreground="{DynamicResource PerkSub}" Margin="0,3,0,0"/>
-          </StackPanel>
-        </Border>
+        <Grid Margin="2,7,2,0">
+          <TextBlock x:Name="TxtDate" Text="1月1日 周一" FontSize="9.5" Foreground="#B6A498" HorizontalAlignment="Left"/>
+          <TextBlock x:Name="TxtHire" Text="" FontSize="9.5" Foreground="{DynamicResource AccentPale}" HorizontalAlignment="Right" Margin="0,0,17,0"/>
+        </Grid>
       </StackPanel>
       </Grid>
     </Border>
 
+<!-- 番茄酱元素装饰（仅番茄主题） -->
+    <Grid x:Name="DecoLayer" IsHitTestVisible="False" Visibility="Collapsed">
+
+      <!-- 四角主元素 -->
+      <Image x:Name="DpTomato1" Width="14" Height="14" Stretch="Uniform" Opacity="0.95"
+             HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9,1,0,0"
+             RenderOptions.BitmapScalingMode="HighQuality">
+        <Image.RenderTransform><RotateTransform Angle="-14"/></Image.RenderTransform>
+      </Image>
+      <Image x:Name="DpStar1" Width="14" Height="14" Stretch="Uniform" Opacity="0.95"
+             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,32,0"
+             RenderOptions.BitmapScalingMode="HighQuality">
+        <Image.RenderTransform><RotateTransform Angle="10"/></Image.RenderTransform>
+      </Image>
+      <Image x:Name="DpStar2" Width="13" Height="13" Stretch="Uniform" Opacity="0.9"
+             HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="19,0,0,2"
+             RenderOptions.BitmapScalingMode="HighQuality">
+        <Image.RenderTransform><RotateTransform Angle="-22"/></Image.RenderTransform>
+      </Image>
+      <Image x:Name="DpHeart1" Width="11" Height="11" Stretch="Uniform" Opacity="0.9"
+             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,3,36"
+             RenderOptions.BitmapScalingMode="HighQuality">
+        <Image.RenderTransform><RotateTransform Angle="14"/></Image.RenderTransform>
+      </Image>
+
+      <!-- 小碎纸片 -->
+      <Rectangle Width="6" Height="6" RadiusX="1.4" RadiusY="1.4" Fill="#F5A08C" Opacity="0.85"
+                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="34,4,0,0">
+        <Rectangle.RenderTransform><RotateTransform Angle="24"/></Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Width="5" Height="5" RadiusX="1.2" RadiusY="1.2" Fill="#F7CE7B" Opacity="0.9"
+                 HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,64,0">
+        <Rectangle.RenderTransform><RotateTransform Angle="-18"/></Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Width="6" Height="6" RadiusX="1.4" RadiusY="1.4" Fill="#EFA9A9" Opacity="0.8"
+                 HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,158,2,0">
+        <Rectangle.RenderTransform><RotateTransform Angle="34"/></Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Width="5" Height="5" RadiusX="1.2" RadiusY="1.2" Fill="#F5A08C" Opacity="0.85"
+                 HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-1,74">
+        <Rectangle.RenderTransform><RotateTransform Angle="-28"/></Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Width="5" Height="5" RadiusX="1.2" RadiusY="1.2" Fill="#F7CE7B" Opacity="0.9"
+                 HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="42,0,0,3">
+        <Rectangle.RenderTransform><RotateTransform Angle="42"/></Rectangle.RenderTransform>
+      </Rectangle>
+      <Rectangle Width="4" Height="4" RadiusX="1" RadiusY="1" Fill="#EFA9A9" Opacity="0.75"
+                 HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,2">
+        <Rectangle.RenderTransform><RotateTransform Angle="12"/></Rectangle.RenderTransform>
+      </Rectangle>
+
+      <!-- 卡内点缀 -->
+      <Image x:Name="DpStar4" Width="9" Height="9" Stretch="Uniform" Opacity="0.65"
+             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,14,17"
+             Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality">
+        <Image.RenderTransform><RotateTransform Angle="24"/></Image.RenderTransform>
+      </Image>
+    </Grid>
+
     <!-- ============ 迷你卡片 ============ -->
-    <Border x:Name="MiniCard" Style="{StaticResource ShadowCard}" CornerRadius="22" Visibility="Collapsed">
+    <Border x:Name="MiniCard" Style="{StaticResource ShadowCard}" CornerRadius="24" Visibility="Collapsed">
       <Grid>
-        <Border x:Name="MiniGlassTop" CornerRadius="22" IsHitTestVisible="False" Visibility="Collapsed">
+        <Border x:Name="MiniGlassTop" CornerRadius="24" IsHitTestVisible="False" Visibility="Collapsed">
           <Border.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="0.4,1">
               <GradientStop Color="#4DFFFFFF" Offset="0"/>
@@ -721,25 +832,18 @@ $xamlText = @'
           </Border.Background>
         </Border>
       <StackPanel Margin="14,10,14,11">
-        <Grid x:Name="MiniDrag" Height="24" Background="Transparent">
+        <Grid x:Name="MiniDrag" Height="22" Background="Transparent">
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Grid Width="22" Height="22" VerticalAlignment="Center">
-              <Canvas Width="22" Height="22">
-                <Ellipse Canvas.Left="0" Canvas.Top="0" Width="22" Height="22" Fill="{DynamicResource AccentGrad}"/>
-                <Ellipse Canvas.Left="6.5" Canvas.Top="9" Width="3" Height="3.4" Fill="#4C3A31"/>
-                <Ellipse Canvas.Left="12.5" Canvas.Top="9" Width="3" Height="3.4" Fill="#4C3A31"/>
-                <Path Stroke="#4C3A31" StrokeThickness="1" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                      Data="M 8.6,14 Q 11,16.2 13.4,14"/>
-              </Canvas>
-            </Grid>
-            <TextBlock Text="今日已赚" FontSize="9.5" Foreground="#B3A79E" Margin="10,0,0,0" VerticalAlignment="Center"/>
+            <Image x:Name="DecoMiniTomato" Width="12" Height="12" Stretch="Uniform" VerticalAlignment="Center"
+                   IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <TextBlock Text="今日已赚" FontSize="9.5" Foreground="#B3A79E" Margin="5,0,0,0" VerticalAlignment="Center"/>
           </StackPanel>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-            <Border x:Name="MiniSettings" Width="22" Height="22" CornerRadius="11" Background="#F7EEE5" Cursor="Hand">
-              <TextBlock Style="{StaticResource IconGlyph}" FontSize="9" Text="&#xE713;"/>
+            <Border x:Name="MiniSettings" Width="20" Height="20" CornerRadius="10" Background="{DynamicResource SoftBtn}" Cursor="Hand">
+              <TextBlock Style="{StaticResource IconGlyph}" FontSize="8.5" Text="&#xE713;"/>
             </Border>
-            <Border x:Name="MiniClose" Width="22" Height="22" CornerRadius="11" Background="#F7EEE5" Margin="6,0,0,0" Cursor="Hand">
-              <TextBlock Style="{StaticResource IconGlyph}" FontSize="9" Text="&#xE711;"/>
+            <Border x:Name="MiniClose" Width="20" Height="20" CornerRadius="10" Background="{DynamicResource SoftBtn}" Margin="5,0,0,0" Cursor="Hand">
+              <TextBlock Style="{StaticResource IconGlyph}" FontSize="8.5" Text="&#xE711;"/>
             </Border>
           </StackPanel>
 
@@ -761,24 +865,52 @@ $xamlText = @'
           </Border>
         </Grid>
 
-        <TextBlock x:Name="MiniToday" Text="¥0.000" FontSize="29" FontWeight="Bold"
-                   FontFamily="Bahnschrift, Segoe UI" Foreground="#2F2A26" Margin="1,5,0,0"/>
+        <TextBlock x:Name="MiniToday" Text="¥0.000" FontSize="28" FontWeight="Bold"
+                   FontFamily="Bahnschrift, Segoe UI" Foreground="#2F2A26" Margin="1,3,58,0"/>
 
-        <Grid Margin="1,5,1,0">
-          <TextBlock x:Name="MiniCdLabel" Text="距离下班" FontSize="9.5" Foreground="#B3A79E" VerticalAlignment="Center"/>
-          <TextBlock x:Name="MiniCd" Text="00:00:00" FontSize="13" FontWeight="SemiBold"
+        <Grid Margin="1,4,58,0">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock x:Name="MiniCdLabel" Text="距离下班" FontSize="9.5" Foreground="#B3A79E" VerticalAlignment="Center"/>
+          </StackPanel>
+          <TextBlock x:Name="MiniCd" Text="00:00:00" FontSize="12" FontWeight="SemiBold"
                      FontFamily="Bahnschrift, Segoe UI" Foreground="{DynamicResource AccentDeep}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
         </Grid>
 
-        <Grid x:Name="MiniBarTrack" Height="6" Margin="1,9,1,0">
+        <Grid x:Name="MiniBarTrack" Height="6" Margin="1,7,58,0">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="0.0001*"/>
             <ColumnDefinition Width="*"/>
           </Grid.ColumnDefinitions>
-          <Border Grid.ColumnSpan="2" Background="#F2E8DD" CornerRadius="3"/>
+          <Border Grid.ColumnSpan="2" Background="{DynamicResource BarTrack}" CornerRadius="3"/>
           <Border x:Name="MiniBarFill" Grid.Column="0" CornerRadius="3" Background="{DynamicResource BarFillBg}"/>
         </Grid>
       </StackPanel>
+
+      <!-- 右下角番茄酱 -->
+      <Image x:Name="DecoMiniHeart" Width="12" Height="12" Stretch="Uniform" Opacity="0.85"
+             HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="18,0,0,9"
+             IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality">
+        <Image.RenderTransform><RotateTransform Angle="-14"/></Image.RenderTransform>
+      </Image>
+      <Grid Width="72" Height="72" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,6,2">
+        <Ellipse Width="66" Height="66" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,2" IsHitTestVisible="False">
+          <Ellipse.Fill>
+            <RadialGradientBrush>
+              <GradientStop Color="#FCE9D6" Offset="0"/>
+              <GradientStop Color="#00FCE9D6" Offset="1"/>
+            </RadialGradientBrush>
+          </Ellipse.Fill>
+        </Ellipse>
+        <Image x:Name="MiniPet" Width="70" Height="70" Stretch="Uniform" VerticalAlignment="Bottom"
+               RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.78">
+          <Image.RenderTransform>
+            <ScaleTransform x:Name="MiniPetScale" ScaleX="1" ScaleY="1"/>
+          </Image.RenderTransform>
+        </Image>
+        <Image x:Name="DecoMiniStar" Width="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Top"
+               Margin="0,4,3,0" Stretch="Uniform" Opacity="0.95" IsHitTestVisible="False"
+               RenderOptions.BitmapScalingMode="HighQuality"/>
+      </Grid>
       </Grid>
     </Border>
 
@@ -905,9 +1037,10 @@ $xamlText = @'
           <Grid Margin="2,10,2,0">
             <TextBlock Style="{StaticResource Lbl}" Text="配色" VerticalAlignment="Center" Margin="0,0,0,0"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-              <Border x:Name="BtnThemeOrange" Width="24" Height="24" CornerRadius="12" Background="#FF8D6B" BorderThickness="0" Cursor="Hand"/>
-              <Border x:Name="BtnThemeGreen" Width="24" Height="24" CornerRadius="12" Background="#7FB89A" BorderThickness="0" Margin="8,0" Cursor="Hand"/>
-              <Border x:Name="BtnThemeBlue" Width="24" Height="24" CornerRadius="12" Background="#7C9CBB" BorderThickness="0" Cursor="Hand"/>
+              <Border x:Name="BtnThemeTomato" Width="24" Height="24" CornerRadius="12" Background="#E5604E" BorderThickness="0" Cursor="Hand"/>
+              <Border x:Name="BtnThemeOrange" Width="24" Height="24" CornerRadius="12" Background="#FF8D6B" BorderThickness="0" Margin="8,0,0,0" Cursor="Hand"/>
+              <Border x:Name="BtnThemeGreen" Width="24" Height="24" CornerRadius="12" Background="#7FB89A" BorderThickness="0" Margin="8,0,0,0" Cursor="Hand"/>
+              <Border x:Name="BtnThemeBlue" Width="24" Height="24" CornerRadius="12" Background="#7C9CBB" BorderThickness="0" Margin="8,0,0,0" Cursor="Hand"/>
             </StackPanel>
           </Grid>
 
@@ -1001,7 +1134,9 @@ try {
     $script:MiniCard    = Req 'MiniCard'
     $script:DragArea    = Req 'DragArea'
     $script:MiniDrag    = Req 'MiniDrag'
-    $script:MascotHost  = Req 'MascotHost'
+    $script:PetLayer    = Req 'PetLayer'
+    $script:TxtPetLine  = Req 'TxtPetLine'
+    $script:MiniPet     = Req 'MiniPet'
     $script:Island      = Req 'Island'
     $script:IslandInner = Req 'IslandInner'
     $script:IslandGlyphHost = Req 'IslandGlyphHost'
@@ -1015,10 +1150,12 @@ try {
     $script:MiniIslandBtn = Req 'MiniIslandBtn'
     $script:MiniIslandBtnText = Req 'MiniIslandBtnText'
     $script:DragArea    = Req 'DragArea'
-    $script:MascotShift = Req 'MascotShift'
-    $script:EyeLScale   = Req 'EyeLScale'
-    $script:EyeRScale   = Req 'EyeRScale'
+    $script:PetScale    = Req 'PetScale'
     $script:TxtSub      = Req 'TxtSub'
+    $script:TxtBig      = Req 'TxtBig'
+    $script:HeadPet     = Req 'HeadPet'
+    $script:TxtState    = Req 'TxtState'
+    $script:ChipState   = Req 'ChipState'
     $script:TxtDate     = Req 'TxtDate'
     $script:TxtHire     = Req 'TxtHire'
     $script:TxtToday    = Req 'TxtToday'
@@ -1085,6 +1222,7 @@ try {
     $script:TxtSizeMid  = Req 'TxtSizeMid'
     $script:TxtSizeLarge = Req 'TxtSizeLarge'
     $script:TxtErr      = Req 'TxtErr'
+    $script:BtnThemeTomato = Req 'BtnThemeTomato'
     $script:BtnThemeOrange = Req 'BtnThemeOrange'
     $script:BtnThemeGreen  = Req 'BtnThemeGreen'
     $script:BtnThemeBlue   = Req 'BtnThemeBlue'
@@ -1097,38 +1235,137 @@ try {
 
     $script:LastPerkCount = -1
     $script:QuoteIdx = 0
+    $script:PetLocked = $false
+    $script:PetIdx = -1
+    $script:MoodKind = 'idle'
+    $script:PetCycle = @('cheer', 'lunch', 'sleepy', 'happy')
+    $script:PetPlayTimer = New-Object System.Windows.Threading.DispatcherTimer
+    $script:PetPlayTimer.Interval = [TimeSpan]::FromMilliseconds(5000)
+    $script:PetPlayTimer.Add_Tick({
+        try {
+            $script:PetPlayTimer.Stop()
+            $script:PetLocked = $false
+            $script:IpNow = ''
+            Set-Mascot $script:MoodKind $true
+        } catch { }
+    })
     $script:SettingsTemp = $false
 
     $script:FontBase = @(
-        @{ el = 'TxtToday'; size = 40.0 },
-        @{ el = 'TxtCountdown'; size = 24.0 },
-        @{ el = 'TxtPerk'; size = 15.0 },
-        @{ el = 'TxtHour'; size = 12.5 },
-        @{ el = 'TxtMin'; size = 12.5 },
-        @{ el = 'TxtSec'; size = 12.5 },
+        @{ el = 'TxtBig'; size = 30.0 },
+        @{ el = 'TxtToday'; size = 27.0 },
+        @{ el = 'TxtCountdown'; size = 15.0 },
+        @{ el = 'TxtPerk'; size = 13.5 },
+        @{ el = 'TxtHour'; size = 11.5 },
+        @{ el = 'TxtMin'; size = 11.5 },
+        @{ el = 'TxtSec'; size = 11.5 },
         @{ el = 'TxtMonth'; size = 10.0 },
         @{ el = 'TxtTotal'; size = 10.0 }
     )
 
+    # ---------------- 番茄酱 ----------------
+    $script:IpImg = @{}
+    $script:IpNow = ''
+    foreach ($nm in @('idle','cheer','sleepy','lunch','happy')) {
+        try {
+            $f = Join-Path $script:AppDir ('ip\final\' + $nm + '.png')
+            if (Test-Path -LiteralPath $f) {
+                $bi = New-Object System.Windows.Media.Imaging.BitmapImage
+                $bi.BeginInit()
+                $bi.UriSource = [Uri]::new($f)
+                $bi.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
+                $bi.EndInit()
+                $bi.Freeze()
+                $script:IpImg[$nm] = $bi
+            }
+        } catch { }
+    }
+
+    # ---------------- 装饰贴图 ----------------
+    $script:Deco = @{}
+    foreach ($nm in @('leaf','tomato','star','heart')) {
+        try {
+            $f = Join-Path $script:AppDir ('ip\deco\' + $nm + '.png')
+            if (Test-Path -LiteralPath $f) {
+                $bi = New-Object System.Windows.Media.Imaging.BitmapImage
+                $bi.BeginInit()
+                $bi.UriSource = [Uri]::new($f)
+                $bi.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
+                $bi.EndInit()
+                $bi.Freeze()
+                $script:Deco[$nm] = $bi
+            }
+        } catch { }
+    }
+    foreach ($pair in @(
+        @('DecoTitle', 'leaf'),
+        @('DecoTomato', 'tomato'),
+        @('DecoStar', 'star'),
+        @('DecoMiniTomato', 'tomato'),
+        @('DecoMiniStar', 'star'),
+        @('DecoMiniHeart', 'heart'),
+        @('DpTomato1', 'tomato'), @('DpTomato2', 'tomato'), @('DpTomato3', 'tomato'),
+        @('DpStar1', 'star'), @('DpStar2', 'star'), @('DpStar3', 'star'), @('DpStar4', 'star'),
+        @('DpHeart1', 'heart'), @('DpHeart2', 'heart'), @('DpHeart3', 'heart'),
+        @('DecoHour', 'tomato'), @('DecoMinPay', 'tomato'), @('DecoSecPay', 'tomato'),
+        @('DecoPerkMark', 'tomato')
+    )) {
+        try {
+            $el = $script:Win.FindName($pair[0])
+            if ($null -ne $el -and $script:Deco.ContainsKey($pair[1])) { $el.Source = $script:Deco[$pair[1]] }
+        } catch { }
+    }
+
+    function Set-Mascot([string]$kind, [bool]$force = $false) {
+        try {
+            if ([string]::IsNullOrEmpty($kind)) { $kind = 'idle' }
+            if ($script:PetLocked -and -not $force) { return }
+            if ($script:IpNow -eq $kind) { return }
+            if ($script:IpImg.ContainsKey($kind)) {
+                $script:PetLayer.Source = $script:IpImg[$kind]
+                try { if ($null -ne $script:HeadPet) { $script:HeadPet.Source = $script:IpImg[$kind] } } catch { }
+                try { if ($null -ne $script:MiniPet) { $script:MiniPet.Source = $script:IpImg[$kind] } } catch { }
+                $script:IpNow = $kind
+                if (-not $script:PetLocked) { $script:MoodKind = $kind }
+            }
+        } catch { }
+    }
+
     # ---------------- 动画 ----------------
+    function Invoke-PetPlay {
+        try {
+            $script:QuoteIdx = ($script:QuoteIdx + 1) % $script:Quotes.Count
+            $script:TxtSub.Text = $script:Quotes[$script:QuoteIdx]
+            Invoke-Bounce
+            $script:PetIdx = ($script:PetIdx + 1) % $script:PetCycle.Count
+            $k = $script:PetCycle[$script:PetIdx]
+            if ($script:IpImg.ContainsKey($k)) {
+                $script:PetLocked = $true
+                $script:PetLayer.Source = $script:IpImg[$k]
+                try { if ($null -ne $script:MiniPet) { $script:MiniPet.Source = $script:IpImg[$k] } } catch { }
+                $script:IpNow = $k
+            }
+        } catch { }
+    }
+
     function Invoke-Blink {
         try {
-            $dur = [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(150))
-            foreach ($sc in @($script:EyeLScale, $script:EyeRScale)) {
-                $a = New-Object -TypeName 'System.Windows.Media.Animation.DoubleAnimation' -ArgumentList @(1.0, 0.08, $dur)
-                $a.AutoReverse = $true
-                $sc.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleYProperty, $a)
-            }
+            if ($script:PetScale -eq $null) { return }
+            $dur = [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(140))
+            $a = New-Object -TypeName 'System.Windows.Media.Animation.DoubleAnimation' -ArgumentList @(1.0, 0.92, $dur)
+            $a.AutoReverse = $true
+            $script:PetScale.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleYProperty, $a)
         } catch { }
     }
 
     function Invoke-Bounce {
         try {
-            $dur = [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(130))
-            $a = New-Object -TypeName 'System.Windows.Media.Animation.DoubleAnimation' -ArgumentList @(0.0, -7.0, $dur)
+            if ($script:PetScale -eq $null) { return }
+            $dur = [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(140))
+            $a = New-Object -TypeName 'System.Windows.Media.Animation.DoubleAnimation' -ArgumentList @(1.0, 1.09, $dur)
             $a.AutoReverse = $true
             $a.RepeatBehavior = New-Object -TypeName 'System.Windows.Media.Animation.RepeatBehavior' -ArgumentList @(2)
-            $script:MascotShift.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, $a)
+            $script:PetScale.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleYProperty, $a)
         } catch { }
     }
 
@@ -1321,6 +1558,8 @@ try {
             barA = '#FFC392'; barB = '#FF8259'
             mascA = '#FFC9A8'; mascB = '#FF8D6B'
             perkBg = '#F2FAF6'; perkLabel = '#8FAF9F'; perkTitle = '#3C5A4C'; perkSub = '#9DBAAB'
+            cardBg = '#FFFCF8'; barTrack = '#F6EBE0'; softBtn = '#F7EEE5'
+            chipWork = '#FFEFDF'; chipRest = '#EFF2EF'; chipDone = '#E7F5EC'; chipIdle = '#F1EFF8'
         }
         if ($name -eq 'green') {
             $p = @{
@@ -1329,6 +1568,8 @@ try {
                 barA = '#B4DCC3'; barB = '#78B295'
                 mascA = '#CDE9D8'; mascB = '#7FB89A'
                 perkBg = '#F7FBF8'; perkLabel = '#8FB09A'; perkTitle = '#34553F'; perkSub = '#A6C2AF'
+                cardBg = '#FBFDFB'; barTrack = '#E6EFE9'; softBtn = '#EDF4EF'
+                chipWork = '#E4F1E8'; chipRest = '#EFF2EF'; chipDone = '#E1F3E8'; chipIdle = '#F0F0F6'
             }
         }
         if ($name -eq 'blue') {
@@ -1338,9 +1579,22 @@ try {
                 barA = '#C2D6E6'; barB = '#7C9CBB'
                 mascA = '#D2E2F0'; mascB = '#86A6C4'
                 perkBg = '#EEF4FA'; perkLabel = '#8FA6B9'; perkTitle = '#33475A'; perkSub = '#A7BCCC'
+                cardBg = '#FBFCFE'; barTrack = '#E4EDF4'; softBtn = '#EDF2F8'
+                chipWork = '#E4EEF6'; chipRest = '#EFF2EF'; chipDone = '#E6F2EC'; chipIdle = '#EEF0F8'
             }
         }
-        if ($name -ne 'orange' -and $name -ne 'green' -and $name -ne 'blue') {
+        if ($name -eq 'tomato') {
+            $p = @{
+                accent = '#E5604E'; soft = '#EF7B68'; deep = '#B94534'; pale = '#D98A7B'
+                tint = '#FFEDE7'
+                barA = '#F4A695'; barB = '#E5604E'
+                mascA = '#F8BCAF'; mascB = '#E5604E'
+                perkBg = '#FFF6F2'; perkLabel = '#8A6154'; perkTitle = '#5A3B34'; perkSub = '#B8917F'
+                cardBg = '#FFF9F1'; barTrack = '#F9DCD4'; softBtn = '#FBEAE4'
+                chipWork = '#FCE2DB'; chipRest = '#EFF2EF'; chipDone = '#E4F3E8'; chipIdle = '#F2EEF8'
+            }
+        }
+        if ($name -ne 'orange' -and $name -ne 'green' -and $name -ne 'blue' -and $name -ne 'tomato') {
             $p = New-CustomPalette ([string]$script:Cfg.themeCustom)
         }
         $res = $script:Win.Resources
@@ -1356,11 +1610,36 @@ try {
         $res['PerkSub'] = (New-SolidBrush $p.perkSub)
         $res['BarFillBg'] = (New-GradBrush $p.barA $p.barB 0 0 1 0)
         $res['AccentGrad'] = (New-GradBrush $p.mascA $p.mascB 0.1 0 0.85 1)
+        $cardBg = [string]$p.cardBg; if ([string]::IsNullOrEmpty($cardBg)) { $cardBg = '#FFFCF8' }
+        $barTr  = [string]$p.barTrack; if ([string]::IsNullOrEmpty($barTr)) { $barTr = [string]$p.tint }
+        $softB  = [string]$p.softBtn; if ([string]::IsNullOrEmpty($softB)) { $softB = [string]$p.tint }
+        $res['CardBg'] = (New-SolidBrush $cardBg)
+        $res['BarTrack'] = (New-SolidBrush $barTr)
+        $res['SoftBtn'] = (New-SolidBrush $softB)
+        $chipW = [string]$p.chipWork; if ([string]::IsNullOrEmpty($chipW)) { $chipW = [string]$p.tint }
+        $chipR = [string]$p.chipRest; if ([string]::IsNullOrEmpty($chipR)) { $chipR = '#EFF2EF' }
+        $chipD = [string]$p.chipDone; if ([string]::IsNullOrEmpty($chipD)) { $chipD = '#E7F5EC' }
+        $chipI = [string]$p.chipIdle; if ([string]::IsNullOrEmpty($chipI)) { $chipI = '#F1EFF8' }
+        $res['ChipWork'] = (New-SolidBrush $chipW)
+        $res['ChipRest'] = (New-SolidBrush $chipR)
+        $res['ChipDone'] = (New-SolidBrush $chipD)
+        $res['ChipIdle'] = (New-SolidBrush $chipI)
+        $decoOn = ($name -eq 'tomato')
+        foreach ($dn in @('DecoTitle','DecoTomato','DecoStar','DecoMiniTomato','DecoMiniStar','DecoLayer')) {
+            try {
+                $el = $script:Win.FindName($dn)
+                if ($null -ne $el) {
+                    if ($decoOn) { $el.Visibility = [System.Windows.Visibility]::Visible }
+                    else { $el.Visibility = [System.Windows.Visibility]::Collapsed }
+                }
+            } catch { }
+        }
         Set-SizeButtons
+        try { Apply-Glass } catch { }
     }
 
     function Set-ThemeButtons {
-        $map = @{ orange = $script:BtnThemeOrange; green = $script:BtnThemeGreen; blue = $script:BtnThemeBlue }
+        $map = @{ tomato = $script:BtnThemeTomato; orange = $script:BtnThemeOrange; green = $script:BtnThemeGreen; blue = $script:BtnThemeBlue }
         $cur = [string]$script:Cfg.theme
         $curHex = ([string]$script:Cfg.themeCustom).ToUpper()
         foreach ($k in $map.Keys) {
@@ -1658,11 +1937,16 @@ public class GzBlurApi {
             if ($a -gt 1) { $a = 1 }
             if ($a -lt 0.45) { $a = 0.45 }
             $b1 = 'FFFCF8'; $b2 = 'FFF6EC'
+            $tn = [string]$script:Cfg.theme
+            if ($tn -eq 'tomato') { $b1 = 'FFFAF4'; $b2 = 'FFEDE7' }
+            elseif ($tn -eq 'green') { $b1 = 'FBFDFB'; $b2 = 'EFF7F2' }
+            elseif ($tn -eq 'blue') { $b1 = 'FBFCFE'; $b2 = 'EDF3FA' }
             if ($glassOn) { $b1 = 'F8FBFF'; $b2 = 'EBF3FB' }
             $ah = '{0:X2}' -f [int]([math]::Round(255 * $a))
 
             $wall = Get-WallBmp
-            $useWall = ($null -ne $wall)
+            $hasOwnBg = -not [string]::IsNullOrEmpty([string]$script:Cfg.bgImage)
+            $useWall = ($null -ne $wall) -and ($glassOn -or $hasOwnBg)
             $useShot = (-not $useWall) -and $glassOn -and ([bool]$script:Cfg.blurBg) -and ($null -ne $script:BgBmp)
 
             if ($useWall -or $useShot) {
@@ -1859,26 +2143,63 @@ public class GzBlurApi {
         # 倒计时
         $cdText = '00:00:00'
         $miniLabel = '距离下班'
+        $isLunchNow = $false
+        if ($c.deductLunch) {
+            $lsT = [TimeSpan]::Zero; $leT = [TimeSpan]::Zero
+            if ([TimeSpan]::TryParse([string]$c.lunchStart,[ref]$lsT) -and [TimeSpan]::TryParse([string]$c.lunchEnd,[ref]$leT)) {
+                if ($now.TimeOfDay -ge $lsT -and $now.TimeOfDay -lt $leT) { $isLunchNow = $true }
+            }
+        }
         if ($isRest) {
             $script:TxtCdLabel.Text = '今天休息'
             $cdText = '00:00:00'
             $script:TxtCdHint.Text = '不用上班，好好玩'
             $miniLabel = '今天休息'
+            $script:TxtState.Text = '休息日'
+            $script:ChipState.Background = $script:Win.FindResource('ChipRest')
+            Set-Mascot 'sleepy'
+            try { $script:TxtPetLine.Text = '今天躺平~' } catch { }
+            try { $script:TxtBig.Text = '躺平一天' ; $script:TxtBig.FontSize = 26 } catch { }
         } elseif ($now.TimeOfDay -ge $p.we) {
             $script:TxtCdLabel.Text = '下班啦'
             $cdText = '00:00:00'
             $script:TxtCdHint.Text = '今天的钱已到账'
             $miniLabel = '已下班'
+            $script:TxtState.Text = '下班啦'
+            $script:ChipState.Background = $script:Win.FindResource('ChipDone')
+            Set-Mascot 'happy'
+            try { $script:TxtPetLine.Text = '今天也辛苦啦' } catch { }
+            try { $script:TxtBig.Text = '下班啦！' ; $script:TxtBig.FontSize = 30 } catch { }
         } elseif ($now.TimeOfDay -lt $p.ws) {
             $script:TxtCdLabel.Text = '距离上班'
             $cdText = FmtSpan ($p.ws - $now.TimeOfDay)
             $script:TxtCdHint.Text = '今天能赚 ¥' + (Fmt $p.dayPay 0)
             $miniLabel = '距离上班'
+            $script:TxtState.Text = '还没开工'
+            $script:ChipState.Background = $script:Win.FindResource('ChipIdle')
+            Set-Mascot 'idle'
+            try { $script:TxtPetLine.Text = '再躺一小会儿' } catch { }
+            try { $script:TxtBig.Text = '还没开工' ; $script:TxtBig.FontSize = 26 } catch { }
+        } elseif ($isLunchNow) {
+            $script:TxtCdLabel.Text = '午休中'
+            $cdText = FmtSpan ($p.we - $now.TimeOfDay)
+            $script:TxtCdHint.Text = '干饭要紧'
+            $miniLabel = '午休中'
+            $script:TxtState.Text = '干饭中'
+            $script:ChipState.Background = $script:Win.FindResource('ChipWork')
+            Set-Mascot 'lunch'
+            try { $script:TxtPetLine.Text = '先吃饱再继续' } catch { }
+            try { $script:TxtBig.Text = '干饭啦！' ; $script:TxtBig.FontSize = 30 } catch { }
         } else {
             $script:TxtCdLabel.Text = '距离下班'
             $cdText = FmtSpan ($p.we - $now.TimeOfDay)
             $script:TxtCdHint.Text = '今日进度 ' + ([int][math]::Round($pct * 100)).ToString() + '%'
             $miniLabel = '距离下班'
+            $script:TxtState.Text = '上班中'
+            $script:ChipState.Background = $script:Win.FindResource('ChipWork')
+            Set-Mascot 'idle'
+            try { $script:TxtPetLine.Text = '每一秒都在偷偷进账' } catch { }
+            try { $script:TxtBig.Text = '赚钱中！' ; $script:TxtBig.FontSize = 30 } catch { }
         }
         $script:TxtCountdown.Text = $cdText
         $script:MiniCd.Text = $cdText
@@ -1910,10 +2231,11 @@ public class GzBlurApi {
         }
         $script:TxtPerkCount.Text = ('{0} / {1}' -f $count, $script:Perks.Count)
         if ($hasNext) {
-            $script:TxtNext.Text = '再赚 ¥' + (Fmt ($nextPrice - $amount) 2) + ' 解锁 ' + $nextName
+            $nx = '再赚 ¥' + (Fmt ($nextPrice - $amount) 2) + ' 解锁 ' + $nextName
         } else {
-            $script:TxtNext.Text = '今日成就全部解锁，太猛了'
+            $nx = '今日成就全部解锁，太猛了'
         }
+        if ([string]$script:TxtNext.Text -ne $nx) { $script:TxtNext.Text = $nx }
 
         # 新解锁提示
         if (-not $isRest) {
@@ -2247,10 +2569,19 @@ public class GzBlurApi {
         } catch { }
     })
 
-    $script:MascotHost.Add_MouseLeftButtonUp({
-        $script:QuoteIdx = ($script:QuoteIdx + 1) % $script:Quotes.Count
-        $script:TxtSub.Text = $script:Quotes[$script:QuoteIdx]
-        Invoke-Bounce
+    $script:PetLayer.Add_MouseLeftButtonUp({
+        Invoke-PetPlay
+    })
+
+    # 迷你卡上的角色也能点
+    $script:MiniPet.Add_MouseLeftButtonDown({
+        param($s, $e)
+        try { $e.Handled = $true } catch { }
+    })
+    $script:MiniPet.Add_MouseLeftButtonUp({
+        param($s, $e)
+        try { $e.Handled = $true } catch { }
+        Invoke-PetPlay
     })
 
     $script:BtnClose.Add_MouseLeftButtonUp({ $script:Win.Close() })
@@ -2370,6 +2701,14 @@ public class GzBlurApi {
         try { Save-Cfg } catch { }
     })
 
+    $script:BtnThemeTomato.Add_MouseLeftButtonUp({
+        try {
+            $script:Cfg.theme = 'tomato'
+            Apply-Theme 'tomato'
+            Set-ThemeButtons
+            Save-Cfg
+        } catch { }
+    })
     $script:BtnThemeOrange.Add_MouseLeftButtonUp({
         $script:Cfg.theme = 'orange'
         Apply-Theme 'orange'
