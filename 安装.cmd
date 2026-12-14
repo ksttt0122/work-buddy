@@ -1,13 +1,13 @@
 @echo off
 setlocal
 set "HERE=%~dp0"
-if not exist "%HERE%WorkBuddy-Setup-v1.0.0.exe" (
+if not exist "%HERE%WorkBuddy-Setup-v1.0.1.exe" (
   echo Setup file not found in this folder.
   pause
   exit /b 1
 )
 echo Installing WorkBuddy, please wait...
-start /wait "" "%HERE%WorkBuddy-Setup-v1.0.0.exe" /S
+start /wait "" "%HERE%WorkBuddy-Setup-v1.0.1.exe" /S
 timeout /t 3 >nul
 if exist "%LocalAppData%\工作搭子\启动工作搭子.vbs" (
   start "" "%LocalAppData%\工作搭子\启动工作搭子.vbs"
