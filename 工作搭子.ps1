@@ -1238,7 +1238,7 @@ try {
     $script:PetLocked = $false
     $script:PetIdx = -1
     $script:MoodKind = 'idle'
-    $script:PetCycle = @('cheer', 'lunch', 'sleepy', 'happy')
+    $script:PetCycle = @('idle', 'cheer', 'lunch', 'sleepy', 'happy')
     $script:PetPlayTimer = New-Object System.Windows.Threading.DispatcherTimer
     $script:PetPlayTimer.Interval = [TimeSpan]::FromMilliseconds(5000)
     $script:PetPlayTimer.Add_Tick({
@@ -1337,12 +1337,18 @@ try {
             $script:QuoteIdx = ($script:QuoteIdx + 1) % $script:Quotes.Count
             $script:TxtSub.Text = $script:Quotes[$script:QuoteIdx]
             Invoke-Bounce
+            $cur = $script:IpNow
+            if (-not [string]::IsNullOrEmpty($cur)) {
+                $ci = [Array]::IndexOf($script:PetCycle, $cur)
+                if ($ci -ge 0) { $script:PetIdx = $ci }
+            }
             $script:PetIdx = ($script:PetIdx + 1) % $script:PetCycle.Count
             $k = $script:PetCycle[$script:PetIdx]
             if ($script:IpImg.ContainsKey($k)) {
                 $script:PetLocked = $true
                 $script:PetLayer.Source = $script:IpImg[$k]
                 try { if ($null -ne $script:MiniPet) { $script:MiniPet.Source = $script:IpImg[$k] } } catch { }
+                try { if ($null -ne $script:HeadPet) { $script:HeadPet.Source = $script:IpImg[$k] } } catch { }
                 $script:IpNow = $k
             }
         } catch { }
