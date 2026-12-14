@@ -989,7 +989,7 @@ $xamlText = @'
                 </Border>
               </StackPanel>
               <WrapPanel x:Name="RestChips" Margin="0,8,0,0"/>
-              <TextBlock Text="选好日期点「记上」，那天不算上班，也不进累计" FontSize="9.5"
+              <TextBlock Text="选好日期点「记上」，那天不扣钱" FontSize="9.5" TextWrapping="Wrap"
                          Foreground="#BCAA9C" Margin="1,6,0,0"/>
             </StackPanel>
           </Grid>
