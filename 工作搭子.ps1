@@ -651,6 +651,11 @@ $xamlText = @'
               </Grid.ColumnDefinitions>
               <Border Grid.ColumnSpan="2" Background="{DynamicResource BarTrack}" CornerRadius="5.5"/>
               <Border x:Name="BarFill" Grid.Column="0" CornerRadius="5.5" Background="{DynamicResource BarFillBg}"/>
+              <Image x:Name="BarPet" Width="15" Height="15" Stretch="Uniform" IsHitTestVisible="False"
+                     HorizontalAlignment="Left" VerticalAlignment="Center"
+                     RenderOptions.BitmapScalingMode="HighQuality">
+                <Image.RenderTransform><TranslateTransform x:Name="BarPetT" X="0"/></Image.RenderTransform>
+              </Image>
             </Grid>
 
             <Grid Margin="1,8,1,0">
@@ -908,6 +913,11 @@ $xamlText = @'
           </Grid.ColumnDefinitions>
           <Border Grid.ColumnSpan="2" Background="{DynamicResource BarTrack}" CornerRadius="3"/>
           <Border x:Name="MiniBarFill" Grid.Column="0" CornerRadius="3" Background="{DynamicResource BarFillBg}"/>
+          <Image x:Name="MiniBarPet" Width="11" Height="11" Stretch="Uniform" IsHitTestVisible="False"
+                 HorizontalAlignment="Left" VerticalAlignment="Center"
+                 RenderOptions.BitmapScalingMode="HighQuality">
+            <Image.RenderTransform><TranslateTransform x:Name="MiniBarPetT" X="0"/></Image.RenderTransform>
+          </Image>
         </Grid>
 
         <TextBlock x:Name="MiniFest" Text="" FontSize="9" Foreground="{DynamicResource Accent}" Margin="1,5,58,0"/>
@@ -1206,6 +1216,10 @@ try {
     $script:TxtSec      = Req 'TxtSec'
     $script:BarTrack    = Req 'BarTrack'
     $script:BarFill     = Req 'BarFill'
+    $script:BarPet      = Req 'BarPet'
+    $script:BarPetT     = Req 'BarPetT'
+    $script:MiniBarPet  = Req 'MiniBarPet'
+    $script:MiniBarPetT = Req 'MiniBarPetT'
     $script:TxtStart    = Req 'TxtStart'
     $script:TxtEnd      = Req 'TxtEnd'
     $script:TxtPct      = Req 'TxtPct'
@@ -1321,6 +1335,31 @@ try {
         } catch { }
     }
 
+    # ---------------- 飘落素材 ----------------
+    $script:FxImg = @{}
+    foreach ($nm in @('fx_snow','fx_star','fx_heart','fx_tomato','fx_petal','fx_leaf','fx_confetti','fx_moon')) {
+        try {
+            $f = Join-Path $script:AppDir ('ip\deco\' + $nm + '.png')
+            if (Test-Path -LiteralPath $f) {
+                $bi = New-Object System.Windows.Media.Imaging.BitmapImage
+                $bi.BeginInit()
+                $bi.UriSource = [Uri]::new($f)
+                $bi.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
+                $bi.EndInit()
+                $bi.Freeze()
+                $script:FxImg[$nm] = $bi
+            }
+        } catch { }
+    }
+
+    # 进度条上的小番茄
+    try {
+        if ($script:FxImg.ContainsKey('fx_tomato')) {
+            $script:BarPet.Source = $script:FxImg['fx_tomato']
+            $script:MiniBarPet.Source = $script:FxImg['fx_tomato']
+        }
+    } catch { }
+
     # ---------------- 装饰贴图 ----------------
     $script:Deco = @{}
     foreach ($nm in @('leaf','tomato','star','heart','corner')) {
@@ -1358,6 +1397,8 @@ try {
             if ($null -ne $el -and $script:Deco.ContainsKey($pair[1])) { $el.Source = $script:Deco[$pair[1]] }
         } catch { }
     }
+
+    # 角落小贴纸沿用 corner 贴纸，不做替换
 
     function Set-Mascot([string]$kind, [bool]$force = $false) {
         try {
@@ -1458,6 +1499,7 @@ try {
     # ---------------- 卡内飘落特效（节日 / 时段） ----------------
     $script:FxMode = ''
     $script:FxParts = New-Object System.Collections.ArrayList
+    $script:FxBurst = New-Object System.Collections.ArrayList
     $script:FxSec = 0.0
     $script:FxCheck = 0.0
 
@@ -1496,6 +1538,21 @@ try {
         }
     }
 
+    function Get-FxSprites([string]$mode) {
+        switch ($mode) {
+            'snow'      { return @('fx_snow','fx_snow','fx_star','fx_heart') }
+            'newyear'   { return @('fx_star','fx_heart','fx_tomato') }
+            'spring'    { return @('fx_petal','fx_leaf','fx_star') }
+            'autumn'    { return @('fx_leaf','fx_moon','fx_star') }
+            'national'  { return @('fx_star','fx_heart','fx_tomato') }
+            'morning'   { return @('fx_petal','fx_star','fx_leaf') }
+            'noon'      { return @('fx_star','fx_tomato','fx_petal') }
+            'afternoon' { return @('fx_leaf','fx_star','fx_heart') }
+            'evening'   { return @('fx_moon','fx_star') }
+            default     { return @('fx_moon','fx_star') }
+        }
+    }
+
     function Clear-Fx {
         if ($null -ne $script:FxBig) { $script:FxBig.Children.Clear() }
         if ($null -ne $script:FxMini) { $script:FxMini.Children.Clear() }
@@ -1505,6 +1562,7 @@ try {
     function Add-FxParts($canvas, [string]$tag, [int]$count) {
         if ($null -eq $canvas) { return }
         $pal = Get-FxPalette $script:FxMode
+        $sprites = Get-FxSprites $script:FxMode
         $w = 300.0
         $h = 400.0
         if ($canvas.ActualWidth -gt 10) { $w = $canvas.ActualWidth }
@@ -1521,8 +1579,25 @@ try {
                 $mG = [byte][Math]::Round($base.G * (1 - $mxv) + 255 * $mxv)
                 $mB = [byte][Math]::Round($base.B * (1 - $mxv) + 255 * $mxv)
                 $useGlyph = ($pal.glyph -ne [char]0) -and ((Get-Random -Minimum 0 -Maximum 100) -lt 26)
+                $spName = ''
+                if ($sprites.Count -gt 0 -and $script:FxImg.Count -gt 0 -and ((Get-Random -Minimum 0 -Maximum 100) -lt 92)) {
+                    $spName = [string]$sprites[(Get-Random -Minimum 0 -Maximum $sprites.Count)]
+                    if (-not $script:FxImg.ContainsKey($spName)) { $spName = '' }
+                }
                 $el = $null
-                if ($useGlyph) {
+                $imgSize = 0.0
+                if ($spName -ne '') {
+                    $imgSize = 11.0 + (Get-Random -Minimum 0 -Maximum 100) / 100.0 * 8.0
+                    if ($tag -eq 'mini') { $imgSize = 10.0 + (Get-Random -Minimum 0 -Maximum 100) / 100.0 * 6.0 }
+                    $el = New-Object System.Windows.Controls.Image
+                    $el.Source = $script:FxImg[$spName]
+                    $el.Width = $imgSize
+                    $el.Height = $imgSize
+                    $el.Stretch = [System.Windows.Media.Stretch]::Uniform
+                    $el.Opacity = 0.44 + (Get-Random -Minimum 0 -Maximum 100) / 100.0 * 0.17
+                    $el.IsHitTestVisible = $false
+                    [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($el, [System.Windows.Media.BitmapScalingMode]::HighQuality)
+                } elseif ($useGlyph) {
                     $el = New-Object System.Windows.Controls.TextBlock
                     $el.Text = $pal.glyph.ToString()
                     $el.FontSize = [double]($sz + 2.6)
@@ -1585,27 +1660,32 @@ try {
         }
     }
 
+    function Place-FxLayer($cv, $dst) {
+        if ($null -eq $cv -or $null -eq $dst) { return }
+        try {
+            if ($null -ne $cv.Parent -and -not [object]::ReferenceEquals($cv.Parent, $dst)) {
+                [void]$cv.Parent.Children.Remove($cv)
+            }
+        } catch { }
+        if (-not [object]::ReferenceEquals($cv.Parent, $dst)) {
+            try { [void]$dst.Children.Add($cv) } catch { }
+        }
+        try { [System.Windows.Controls.Panel]::SetZIndex($cv, 900) } catch { }
+        $cv.HorizontalAlignment = [System.Windows.HorizontalAlignment]::Left
+        $cv.VerticalAlignment = [System.Windows.VerticalAlignment]::Top
+        $cv.Margin = New-Object System.Windows.Thickness -ArgumentList @(0, 0, 0, 0)
+        $gw = [double]$dst.ActualWidth
+        $gh = [double]$dst.ActualHeight
+        if ($gw -gt 10) { $cv.Width = $gw }
+        if ($gh -gt 10) { $cv.Height = $gh }
+    }
+
     function Update-FxLayer {
         try {
             $root = $script:Win.Content
             if ($null -eq $root) { return }
-            $rw = [double]$root.ActualWidth
-            $rh = [double]$root.ActualHeight
-            foreach ($cv in @($script:FxBig, $script:FxMini)) {
-                if ($null -eq $cv) { continue }
-                if ($null -ne $cv.Parent -and -not [object]::ReferenceEquals($cv.Parent, $root)) {
-                    [void]$cv.Parent.Children.Remove($cv)
-                }
-                if (-not [object]::ReferenceEquals($cv.Parent, $root)) {
-                    [void]$root.Children.Add($cv)
-                }
-                [System.Windows.Controls.Panel]::SetZIndex($cv, 900)
-                $cv.HorizontalAlignment = [System.Windows.HorizontalAlignment]::Left
-                $cv.VerticalAlignment = [System.Windows.VerticalAlignment]::Top
-                $cv.Margin = New-Object System.Windows.Thickness -ArgumentList @(0, 0, 0, 0)
-                if ($rw -gt 10) { $cv.Width = $rw }
-                if ($rh -gt 10) { $cv.Height = $rh }
-            }
+            Place-FxLayer $script:FxBig $root
+            Place-FxLayer $script:FxMini $root
         } catch { }
     }
 
@@ -1614,10 +1694,10 @@ try {
             Clear-Fx
             Update-FxLayer
             $miniOn = ($null -ne $script:MiniCard -and $script:MiniCard.Visibility -eq [System.Windows.Visibility]::Visible)
-            $n = 11
-            if ($miniOn) { $n = 7 }
+            $n = 6
+            if ($miniOn) { $n = 4 }
             Add-FxParts $script:FxBig 'big' $n
-            Add-FxParts $script:FxMini 'mini' 7
+            Add-FxParts $script:FxMini 'mini' 4
 
         } catch { }
     }
@@ -1663,6 +1743,83 @@ try {
         } catch { }
     }
 
+    function Spawn-Burst {
+        try {
+            $miniOn = ($null -ne $script:MiniCard -and $script:MiniCard.Visibility -eq [System.Windows.Visibility]::Visible)
+            $root = $script:Win.Content
+            if ($null -eq $root) { return }
+            if ($null -eq $script:FxBurstCv) {
+                $nb = New-Object System.Windows.Controls.Canvas
+                $nb.IsHitTestVisible = $false
+                $nb.ClipToBounds = $false
+                $nb.HorizontalAlignment = [System.Windows.HorizontalAlignment]::Left
+                $nb.VerticalAlignment = [System.Windows.VerticalAlignment]::Top
+                $nb.Margin = New-Object System.Windows.Thickness -ArgumentList @(0, 0, 0, 0)
+                [System.Windows.Controls.Panel]::SetZIndex($nb, 950)
+                [void]$root.Children.Add($nb)
+                $script:FxBurstCv = $nb
+            }
+            $cv = $script:FxBurstCv
+            $rw2 = [double]$root.ActualWidth
+            $rh2 = [double]$root.ActualHeight
+            if ($rw2 -gt 10) { $cv.Width = $rw2 }
+            if ($rh2 -gt 10) { $cv.Height = $rh2 }
+            foreach ($old in $script:FxBurst) {
+                try { [void]$cv.Children.Remove($old) } catch { }
+            }
+            $script:FxBurst.Clear()
+            $cw = [double]$cv.ActualWidth
+            $ch = [double]$cv.ActualHeight
+            if ($cw -lt 40 -or $ch -lt 40) { return }
+            $ox = $cw * 0.74
+            $oy = $ch * 0.30
+            if ($miniOn) { $ox = $cw * 0.81; $oy = $ch * 0.68 }
+            $pool = @('fx_star','fx_heart','fx_confetti','fx_petal','fx_tomato')
+            for ($i = 0; $i -lt 6; $i++) {
+                $nm = [string]$pool[(Get-Random -Minimum 0 -Maximum $pool.Count)]
+                if (-not $script:FxImg.ContainsKey($nm)) { continue }
+                $el = New-Object System.Windows.Controls.Image
+                $el.Source = $script:FxImg[$nm]
+                $isz = 12.0 + (Get-Random -Minimum 0 -Maximum 70) / 10.0
+                $el.Width = $isz
+                $el.Height = $isz
+                $el.Stretch = [System.Windows.Media.Stretch]::Uniform
+                [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($el, [System.Windows.Media.BitmapScalingMode]::HighQuality)
+                $tt = New-Object System.Windows.Media.TranslateTransform -ArgumentList @([double]$ox, [double]$oy)
+                $el.RenderTransform = $tt
+                $el.Opacity = 1.0
+                [void]$cv.Children.Add($el)
+                [void]$script:FxBurst.Add($el)
+                $ang = [Math]::PI * 2.0 * $i / 6.0 + (Get-Random -Minimum 0 -Maximum 60) / 100.0
+                $dist = 32.0 + (Get-Random -Minimum 0 -Maximum 26)
+                $tx = $ox + [Math]::Cos($ang) * $dist
+                $ty = $oy + [Math]::Sin($ang) * $dist - 10.0
+                $dax = New-Object System.Windows.Media.Animation.DoubleAnimation
+                $dax.From = [double]$ox
+                $dax.To = [double]$tx
+                $dax.Duration = New-Object System.Windows.Duration -ArgumentList ([TimeSpan]::FromMilliseconds(620))
+                $eax = New-Object System.Windows.Media.Animation.CubicEase
+                $eax.EasingMode = [System.Windows.Media.Animation.EasingMode]::EaseOut
+                $dax.EasingFunction = $eax
+                $day = New-Object System.Windows.Media.Animation.DoubleAnimation
+                $day.From = [double]$oy
+                $day.To = [double]$ty
+                $day.Duration = New-Object System.Windows.Duration -ArgumentList ([TimeSpan]::FromMilliseconds(620))
+                $eay = New-Object System.Windows.Media.Animation.CubicEase
+                $eay.EasingMode = [System.Windows.Media.Animation.EasingMode]::EaseOut
+                $day.EasingFunction = $eay
+                $tt.BeginAnimation([System.Windows.Media.TranslateTransform]::XProperty, $dax)
+                $tt.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, $day)
+                $fa = New-Object System.Windows.Media.Animation.DoubleAnimation
+                $fa.From = 1.0
+                $fa.To = 0.0
+                $fa.BeginTime = [TimeSpan]::FromMilliseconds(200)
+                $fa.Duration = New-Object System.Windows.Duration -ArgumentList ([TimeSpan]::FromMilliseconds(520))
+                $el.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $fa)
+            }
+        } catch { }
+    }
+
     function Init-Fx {
         try {
             $script:FxMode = Get-FxMode
@@ -1682,6 +1839,7 @@ try {
             $script:QuoteIdx = ($script:QuoteIdx + 1) % $script:Quotes.Count
             $script:TxtSub.Text = $script:Quotes[$script:QuoteIdx]
             Invoke-Bounce
+            Spawn-Burst
             $cur = $script:IpNow
             if (-not [string]::IsNullOrEmpty($cur)) {
                 $ci = [Array]::IndexOf($script:PetCycle, $cur)
@@ -2557,6 +2715,12 @@ public class GzBlurApi {
         $script:BarTrack.ColumnDefinitions[1].Width = New-Object -TypeName 'System.Windows.GridLength' -ArgumentList @([double]$rightRatio, [System.Windows.GridUnitType]::Star)
         $script:MiniBarTrack.ColumnDefinitions[0].Width = New-Object -TypeName 'System.Windows.GridLength' -ArgumentList @([double]$leftRatio, [System.Windows.GridUnitType]::Star)
         $script:MiniBarTrack.ColumnDefinitions[1].Width = New-Object -TypeName 'System.Windows.GridLength' -ArgumentList @([double]$rightRatio, [System.Windows.GridUnitType]::Star)
+        try {
+            $btw = [double]$script:BarTrack.ActualWidth
+            if ($btw -gt 30) { $script:BarPetT.X = ($btw - 15.0) * [double]$pct }
+            $mbw = [double]$script:MiniBarTrack.ActualWidth
+            if ($mbw -gt 30) { $script:MiniBarPetT.X = ($mbw - 11.0) * [double]$pct }
+        } catch { }
         $script:TxtPct.Text = '共 ' + (Fmt $p.hours 1).TrimEnd('.0') + ' 小时'
         $script:TxtStart.Text = ([string]$c.workStart) + ' 上班'
         $script:TxtEnd.Text = ([string]$c.workEnd) + ' 下班'
