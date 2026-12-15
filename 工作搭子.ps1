@@ -651,11 +651,13 @@ $xamlText = @'
               </Grid.ColumnDefinitions>
               <Border Grid.ColumnSpan="2" Background="{DynamicResource BarTrack}" CornerRadius="5.5"/>
               <Border x:Name="BarFill" Grid.Column="0" CornerRadius="5.5" Background="{DynamicResource BarFillBg}"/>
-              <Image x:Name="BarPet" Width="15" Height="15" Stretch="Uniform" IsHitTestVisible="False"
-                     HorizontalAlignment="Left" VerticalAlignment="Center"
-                     RenderOptions.BitmapScalingMode="HighQuality">
-                <Image.RenderTransform><TranslateTransform x:Name="BarPetT" X="0"/></Image.RenderTransform>
-              </Image>
+              <Border x:Name="BarPetBox" Width="22" Height="22" CornerRadius="11" Background="#FFFFFF"
+                     BorderBrush="#FFE6DA" BorderThickness="1" IsHitTestVisible="False"
+                     HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Border.RenderTransform><TranslateTransform x:Name="BarPetT" X="0"/></Border.RenderTransform>
+                <Image x:Name="BarPet" Stretch="Uniform" Margin="2"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+              </Border>
             </Grid>
 
             <Grid Margin="1,8,1,0">
@@ -906,18 +908,20 @@ $xamlText = @'
                      FontFamily="Bahnschrift, Segoe UI" Foreground="{DynamicResource AccentDeep}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
         </Grid>
 
-        <Grid x:Name="MiniBarTrack" Height="6" Margin="1,7,58,0">
+        <Grid x:Name="MiniBarTrack" Height="14" Margin="1,3,58,-8">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="0.0001*"/>
             <ColumnDefinition Width="*"/>
           </Grid.ColumnDefinitions>
-          <Border Grid.ColumnSpan="2" Background="{DynamicResource BarTrack}" CornerRadius="3"/>
-          <Border x:Name="MiniBarFill" Grid.Column="0" CornerRadius="3" Background="{DynamicResource BarFillBg}"/>
-          <Image x:Name="MiniBarPet" Width="11" Height="11" Stretch="Uniform" IsHitTestVisible="False"
-                 HorizontalAlignment="Left" VerticalAlignment="Center"
-                 RenderOptions.BitmapScalingMode="HighQuality">
-            <Image.RenderTransform><TranslateTransform x:Name="MiniBarPetT" X="0"/></Image.RenderTransform>
-          </Image>
+          <Border Grid.ColumnSpan="2" Height="6" VerticalAlignment="Center" Background="{DynamicResource BarTrack}" CornerRadius="3"/>
+          <Border x:Name="MiniBarFill" Grid.Column="0" Height="6" VerticalAlignment="Center" CornerRadius="3" Background="{DynamicResource BarFillBg}"/>
+          <Border x:Name="MiniBarPetBox" Width="13" Height="13" CornerRadius="6.5" Background="#FFFFFF"
+                  BorderBrush="#FFE6DA" BorderThickness="1" IsHitTestVisible="False"
+                  HorizontalAlignment="Left" VerticalAlignment="Center">
+            <Border.RenderTransform><TranslateTransform x:Name="MiniBarPetT" X="0"/></Border.RenderTransform>
+            <Image x:Name="MiniBarPet" Stretch="Uniform" Margin="0.5"
+                   RenderOptions.BitmapScalingMode="HighQuality"/>
+          </Border>
         </Grid>
 
         <TextBlock x:Name="MiniFest" Text="" FontSize="9" Foreground="{DynamicResource Accent}" Margin="1,5,58,0"/>
@@ -1220,6 +1224,7 @@ try {
     $script:BarPetT     = Req 'BarPetT'
     $script:MiniBarPet  = Req 'MiniBarPet'
     $script:MiniBarPetT = Req 'MiniBarPetT'
+    $script:MiniBarPetBox = Req 'MiniBarPetBox'
     $script:TxtStart    = Req 'TxtStart'
     $script:TxtEnd      = Req 'TxtEnd'
     $script:TxtPct      = Req 'TxtPct'
@@ -2717,9 +2722,9 @@ public class GzBlurApi {
         $script:MiniBarTrack.ColumnDefinitions[1].Width = New-Object -TypeName 'System.Windows.GridLength' -ArgumentList @([double]$rightRatio, [System.Windows.GridUnitType]::Star)
         try {
             $btw = [double]$script:BarTrack.ActualWidth
-            if ($btw -gt 30) { $script:BarPetT.X = ($btw - 15.0) * [double]$pct }
+            if ($btw -gt 30) { $script:BarPetT.X = ($btw - 22.0) * [double]$pct }
             $mbw = [double]$script:MiniBarTrack.ActualWidth
-            if ($mbw -gt 30) { $script:MiniBarPetT.X = ($mbw - 11.0) * [double]$pct }
+            if ($mbw -gt 30) { $script:MiniBarPetT.X = ($mbw - 13.0) * [double]$pct }
         } catch { }
         $script:TxtPct.Text = '共 ' + (Fmt $p.hours 1).TrimEnd('.0') + ' 小时'
         $script:TxtStart.Text = ([string]$c.workStart) + ' 上班'
