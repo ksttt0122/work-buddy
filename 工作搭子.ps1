@@ -584,7 +584,14 @@ $xamlText = @'
               <TextBlock x:Name="TxtSub" Text="今天也辛苦啦" FontSize="9.5" Foreground="#C0AFA3" Margin="0,3,0,0"/>
             </StackPanel>
           </StackPanel>
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+          <Border x:Name="CornerBadge" Width="26" Height="26" CornerRadius="13"
+                  Background="#FFF1E6" BorderBrush="#F6C7BA" BorderThickness="1" Padding="1"
+                  HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,14,0"
+                  IsHitTestVisible="False" Opacity="1">
+            <Image x:Name="DecoCorner" Stretch="Uniform" RenderTransformOrigin="0.5,0.5"
+                   RenderOptions.BitmapScalingMode="HighQuality"/>
+          </Border>
+          <StackPanel x:Name="CornerBtns" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Opacity="0">
             <Border x:Name="BtnSettings" Style="{StaticResource IconBtn}" Margin="0,0,6,0">
               <TextBlock Style="{StaticResource IconGlyph}" Text="&#xE713;"/>
             </Border>
@@ -825,6 +832,9 @@ $xamlText = @'
              Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality">
         <Image.RenderTransform><RotateTransform Angle="24"/></Image.RenderTransform>
       </Image>
+
+      <!-- 节日 / 时段飘落层 -->
+      <Canvas x:Name="FxBig" IsHitTestVisible="False" ClipToBounds="True"/>
     </Grid>
 
     <!-- ============ 迷你卡片 ============ -->
@@ -846,7 +856,14 @@ $xamlText = @'
                    IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
             <TextBlock Text="今日已赚" FontSize="9.5" Foreground="#B3A79E" Margin="5,0,0,0" VerticalAlignment="Center"/>
           </StackPanel>
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Border x:Name="MiniCornerBadge" Width="21" Height="21" CornerRadius="10.5"
+                  Background="#FFF1E6" BorderBrush="#F6C7BA" BorderThickness="1" Padding="1"
+                  HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"
+                  IsHitTestVisible="False" Opacity="1">
+            <Image x:Name="DecoMiniCorner" Stretch="Uniform" RenderTransformOrigin="0.5,0.5"
+                   RenderOptions.BitmapScalingMode="HighQuality"/>
+          </Border>
+          <StackPanel x:Name="MiniCornerBtns" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="0">
             <Border x:Name="MiniSettings" Width="20" Height="20" CornerRadius="10" Background="{DynamicResource SoftBtn}" Cursor="Hand">
               <TextBlock Style="{StaticResource IconGlyph}" FontSize="8.5" Text="&#xE713;"/>
             </Border>
@@ -921,6 +938,7 @@ $xamlText = @'
                Margin="0,4,3,0" Stretch="Uniform" Opacity="0.95" IsHitTestVisible="False"
                RenderOptions.BitmapScalingMode="HighQuality"/>
       </Grid>
+        <Canvas x:Name="FxMini" IsHitTestVisible="False" ClipToBounds="True"/>
       </Grid>
     </Border>
 
@@ -1170,6 +1188,14 @@ try {
     $script:TxtHire     = Req 'TxtHire'
     $script:TxtFest     = Req 'TxtFest'
     $script:MiniFest    = Req 'MiniFest'
+    $script:CornerBtns  = Req 'CornerBtns'
+    $script:CornerBadge = Req 'CornerBadge'
+    $script:DecoCorner  = Req 'DecoCorner'
+    $script:MiniCornerBtns = Req 'MiniCornerBtns'
+    $script:MiniCornerBadge = Req 'MiniCornerBadge'
+    $script:DecoMiniCorner = Req 'DecoMiniCorner'
+    $script:FxBig = Req 'FxBig'
+    $script:FxMini = Req 'FxMini'
     $script:DecoFest    = Req 'DecoFest'
     $script:FestRow     = Req 'FestRow'
     $script:TxtToday    = Req 'TxtToday'
@@ -1297,7 +1323,7 @@ try {
 
     # ---------------- 装饰贴图 ----------------
     $script:Deco = @{}
-    foreach ($nm in @('leaf','tomato','star','heart')) {
+    foreach ($nm in @('leaf','tomato','star','heart','corner')) {
         try {
             $f = Join-Path $script:AppDir ('ip\deco\' + $nm + '.png')
             if (Test-Path -LiteralPath $f) {
@@ -1317,6 +1343,8 @@ try {
         @('DecoStar', 'star'),
         @('DecoMiniTomato', 'tomato'),
         @('DecoFest', 'tomato'),
+        @('DecoCorner', 'corner'),
+        @('DecoMiniCorner', 'corner'),
         @('DecoMiniStar', 'star'),
         @('DecoMiniHeart', 'heart'),
         @('DpTomato1', 'tomato'), @('DpTomato2', 'tomato'), @('DpTomato3', 'tomato'),
@@ -1347,6 +1375,308 @@ try {
     }
 
     # ---------------- 动画 ----------------
+    # ---------------- 右上角按钮：悬停渐显 / 离开渐隐 ----------------
+    function Fade-Op($el, [double]$to, [int]$ms) {
+        if ($null -eq $el) { return }
+        try {
+            $a = New-Object System.Windows.Media.Animation.DoubleAnimation
+            $a.To = $to
+            $a.Duration = [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds($ms))
+            $ease = New-Object System.Windows.Media.Animation.CubicEase
+            $ease.EasingMode = [System.Windows.Media.Animation.EasingMode]::EaseInOut
+            $a.EasingFunction = $ease
+            $el.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $a)
+        } catch { }
+    }
+
+    function Set-CornerMode([bool]$on) {
+        $b = 0.0
+        $d = 1.0
+        if ($on) { $b = 1.0; $d = 0.0 }
+        Fade-Op $script:CornerBtns $b 170
+        Fade-Op $script:MiniCornerBtns $b 170
+        Fade-Op $script:CornerBadge $d 230
+        Fade-Op $script:MiniCornerBadge $d 230
+    }
+
+    # 角落贴纸：轻轻呼吸 + 上下浮
+    function Start-Breathe($sc, $fl, [double]$peak) {
+        if ($null -eq $sc) { return }
+        try {
+            $dur = [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(1650))
+            $a = New-Object System.Windows.Media.Animation.DoubleAnimation
+            $a.From = 1.0
+            $a.To = $peak
+            $a.Duration = $dur
+            $a.AutoReverse = $true
+            $a.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever
+            $e1 = New-Object System.Windows.Media.Animation.SineEase
+            $e1.EasingMode = [System.Windows.Media.Animation.EasingMode]::EaseInOut
+            $a.EasingFunction = $e1
+            $sc.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleXProperty, $a)
+            $sc.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleYProperty, $a)
+            if ($null -ne $fl) {
+                $b = New-Object System.Windows.Media.Animation.DoubleAnimation
+                $b.From = 0.5
+                $b.To = -1.5
+                $b.Duration = $dur
+                $b.AutoReverse = $true
+                $b.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever
+                $e2 = New-Object System.Windows.Media.Animation.SineEase
+                $e2.EasingMode = [System.Windows.Media.Animation.EasingMode]::EaseInOut
+                $b.EasingFunction = $e2
+                $fl.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, $b)
+            }
+        } catch { }
+    }
+
+    function Init-CornerIdle {
+        try {
+            $script:CornerScale = New-Object System.Windows.Media.ScaleTransform -ArgumentList @(1.0, 1.0)
+            $script:CornerFloat = New-Object System.Windows.Media.TranslateTransform -ArgumentList @(0.0, 0.0)
+            $tg1 = New-Object System.Windows.Media.TransformGroup
+            [void]$tg1.Children.Add($script:CornerScale)
+            [void]$tg1.Children.Add($script:CornerFloat)
+            if ($null -ne $script:CornerBadge) {
+                $script:CornerBadge.RenderTransformOrigin = New-Object System.Windows.Point -ArgumentList @(0.5, 0.5)
+                $script:CornerBadge.RenderTransform = $tg1
+            }
+            $script:MiniCornerScale = New-Object System.Windows.Media.ScaleTransform -ArgumentList @(1.0, 1.0)
+            $script:MiniCornerFloat = New-Object System.Windows.Media.TranslateTransform -ArgumentList @(0.0, 0.0)
+            $tg2 = New-Object System.Windows.Media.TransformGroup
+            [void]$tg2.Children.Add($script:MiniCornerScale)
+            [void]$tg2.Children.Add($script:MiniCornerFloat)
+            if ($null -ne $script:MiniCornerBadge) {
+                $script:MiniCornerBadge.RenderTransformOrigin = New-Object System.Windows.Point -ArgumentList @(0.5, 0.5)
+                $script:MiniCornerBadge.RenderTransform = $tg2
+            }
+            Start-Breathe $script:CornerScale $script:CornerFloat 1.07
+            Start-Breathe $script:MiniCornerScale $script:MiniCornerFloat 1.08
+        } catch { }
+    }
+
+    # ---------------- 卡内飘落特效（节日 / 时段） ----------------
+    $script:FxMode = ''
+    $script:FxParts = New-Object System.Collections.ArrayList
+    $script:FxSec = 0.0
+    $script:FxCheck = 0.0
+
+    function Get-FxMode {
+        $n = Get-Date
+        $md = $n.Month * 100 + $n.Day
+        if ($md -ge 1218 -and $md -le 1226) { return 'snow' }
+        if ($md -ge 1228 -or $md -le 103) { return 'newyear' }
+        if ($md -ge 201 -and $md -le 220) { return 'spring' }
+        if ($md -ge 915 -and $md -le 921) { return 'autumn' }
+        if ($md -ge 1001 -and $md -le 1007) { return 'national' }
+        $h = $n.Hour
+        if ($h -ge 5 -and $h -lt 11) { return 'morning' }
+        if ($h -ge 11 -and $h -lt 14) { return 'noon' }
+        if ($h -ge 14 -and $h -lt 18) { return 'afternoon' }
+        if ($h -ge 18 -and $h -lt 21) { return 'evening' }
+        return 'night'
+    }
+
+    function Get-FxPalette([string]$mode) {
+        $ta = '#D9A796'
+        $tb = '#F7E3D9'
+        if ($null -ne $script:FxTintA -and [string]$script:FxTintA -ne '') { $ta = [string]$script:FxTintA }
+        if ($null -ne $script:FxTintB -and [string]$script:FxTintB -ne '') { $tb = [string]$script:FxTintB }
+        switch ($mode) {
+            'snow'      { return @{ cols = @('#FFFFFF', '#E3EEF9'); a1 = 0.62; a2 = 0.88; sz1 = 6.4; sz2 = 11.6; vy1 = 0.28; vy2 = 0.8; mix = 0.0; glyph = [char]0x2744 } }
+            'newyear'   { return @{ cols = @($ta, $tb); a1 = 0.5; a2 = 0.72; sz1 = 7.2; sz2 = 13.0; vy1 = 0.2; vy2 = 0.52; mix = 0.26; glyph = [char]0 } }
+            'spring'    { return @{ cols = @($ta, $tb); a1 = 0.5; a2 = 0.72; sz1 = 7.2; sz2 = 13.0; vy1 = 0.22; vy2 = 0.6; mix = 0.26; glyph = [char]0 } }
+            'autumn'    { return @{ cols = @($ta, $tb); a1 = 0.48; a2 = 0.7; sz1 = 7.0; sz2 = 12.4; vy1 = 0.18; vy2 = 0.48; mix = 0.26; glyph = [char]0 } }
+            'national'  { return @{ cols = @($ta, $tb); a1 = 0.5; a2 = 0.72; sz1 = 7.2; sz2 = 13.0; vy1 = 0.22; vy2 = 0.6; mix = 0.26; glyph = [char]0 } }
+            'morning'   { return @{ cols = @($ta, $tb); a1 = 0.42; a2 = 0.66; sz1 = 7.0; sz2 = 12.6; vy1 = 0.13; vy2 = 0.36; mix = 0.26; glyph = [char]0 } }
+            'noon'      { return @{ cols = @($ta, $tb); a1 = 0.52; a2 = 0.76; sz1 = 7.4; sz2 = 13.4; vy1 = 0.15; vy2 = 0.38; mix = 0.28; glyph = [char]0 } }
+            'afternoon' { return @{ cols = @($ta, $tb); a1 = 0.42; a2 = 0.66; sz1 = 7.0; sz2 = 12.6; vy1 = 0.14; vy2 = 0.36; mix = 0.26; glyph = [char]0 } }
+            'evening'   { return @{ cols = @($ta, $tb); a1 = 0.46; a2 = 0.68; sz1 = 6.6; sz2 = 12.0; vy1 = 0.12; vy2 = 0.32; mix = 0.24; glyph = [char]0 } }
+            default     { return @{ cols = @($ta, $tb); a1 = 0.42; a2 = 0.66; sz1 = 6.2; sz2 = 11.2; vy1 = 0.1; vy2 = 0.28; mix = 0.22; glyph = [char]0 } }
+        }
+    }
+
+    function Clear-Fx {
+        if ($null -ne $script:FxBig) { $script:FxBig.Children.Clear() }
+        if ($null -ne $script:FxMini) { $script:FxMini.Children.Clear() }
+        $script:FxParts.Clear()
+    }
+
+    function Add-FxParts($canvas, [string]$tag, [int]$count) {
+        if ($null -eq $canvas) { return }
+        $pal = Get-FxPalette $script:FxMode
+        $w = 300.0
+        $h = 400.0
+        if ($canvas.ActualWidth -gt 10) { $w = $canvas.ActualWidth }
+        if ($canvas.ActualHeight -gt 10) { $h = $canvas.ActualHeight }
+        for ($i = 0; $i -lt $count; $i++) {
+            try {
+                $sz = $pal.sz1 + (Get-Random -Minimum 0 -Maximum 100) / 100.0 * ($pal.sz2 - $pal.sz1)
+                $colTxt = $pal.cols[(Get-Random -Minimum 0 -Maximum $pal.cols.Count)]
+                $alpha = $pal.a1 + (Get-Random -Minimum 0 -Maximum 100) / 100.0 * ($pal.a2 - $pal.a1)
+                $base = [System.Windows.Media.ColorConverter]::ConvertFromString($colTxt)
+                $mxv = 0.5
+                if ($null -ne $pal.mix) { $mxv = [double]$pal.mix }
+                $mR = [byte][Math]::Round($base.R * (1 - $mxv) + 255 * $mxv)
+                $mG = [byte][Math]::Round($base.G * (1 - $mxv) + 255 * $mxv)
+                $mB = [byte][Math]::Round($base.B * (1 - $mxv) + 255 * $mxv)
+                $useGlyph = ($pal.glyph -ne [char]0) -and ((Get-Random -Minimum 0 -Maximum 100) -lt 26)
+                $el = $null
+                if ($useGlyph) {
+                    $el = New-Object System.Windows.Controls.TextBlock
+                    $el.Text = $pal.glyph.ToString()
+                    $el.FontSize = [double]($sz + 2.6)
+                    $cA = [System.Windows.Media.Color]::FromArgb([byte][Math]::Round(255 * $alpha), $mR, $mG, $mB)
+                    $el.Foreground = New-Object System.Windows.Media.SolidColorBrush $cA
+                    $el.IsHitTestVisible = $false
+                } else {
+                    $isChip = ((Get-Random -Minimum 0 -Maximum 100) -lt 34)
+                    if ($isChip) {
+                        $el = New-Object System.Windows.Shapes.Rectangle
+                        $el.Width = $sz
+                        $el.Height = $sz * 0.62
+                        $el.RadiusX = 1.4
+                        $el.RadiusY = 1.4
+                        $cS = [System.Windows.Media.Color]::FromArgb([byte][Math]::Round(255 * $alpha * 0.72), $mR, $mG, $mB)
+                        $el.Fill = New-Object System.Windows.Media.SolidColorBrush $cS
+                        $el.IsHitTestVisible = $false
+                    } else {
+                    $el = New-Object System.Windows.Shapes.Ellipse
+                    $el.Width = $sz
+                    $el.Height = $sz
+                    $br = New-Object System.Windows.Media.RadialGradientBrush
+                    $g1 = New-Object System.Windows.Media.GradientStop
+                    $g1.Color = [System.Windows.Media.Color]::FromArgb([byte][Math]::Round(255 * $alpha), $mR, $mG, $mB)
+                    $g1.Offset = 0.0
+                    $g2 = New-Object System.Windows.Media.GradientStop
+                    $g2.Color = [System.Windows.Media.Color]::FromArgb([byte][Math]::Round(220 * $alpha), $mR, $mG, $mB)
+                    $g2.Offset = 0.62
+                    $g3 = New-Object System.Windows.Media.GradientStop
+                    $g3.Color = [System.Windows.Media.Color]::FromArgb(0, $mR, $mG, $mB)
+                    $g3.Offset = 1.0
+                    [void]$br.GradientStops.Add($g1)
+                    [void]$br.GradientStops.Add($g2)
+                    [void]$br.GradientStops.Add($g3)
+                    $el.Fill = $br
+                    $el.IsHitTestVisible = $false
+                    }
+                }
+                $tt = New-Object System.Windows.Media.TranslateTransform -ArgumentList @(0.0, 0.0)
+                $rt = New-Object System.Windows.Media.RotateTransform -ArgumentList @([double](Get-Random -Minimum -45 -Maximum 45))
+                $tgx = New-Object System.Windows.Media.TransformGroup
+                [void]$tgx.Children.Add($rt)
+                [void]$tgx.Children.Add($tt)
+                $el.RenderTransformOrigin = New-Object System.Windows.Point -ArgumentList @(0.5, 0.5)
+                $el.RenderTransform = $tgx
+                [void]$canvas.Children.Add($el)
+                $rec = @{
+                    El = $el; TT = $tt; RT = $rt; Tag = $tag
+                    W = $w; H = $h
+                    X = (Get-Random -Minimum 0 -Maximum ([int]$w))
+                    Y = (Get-Random -Minimum -80 -Maximum ([int]$h))
+                    Vy = $pal.vy1 + (Get-Random -Minimum 0 -Maximum 100) / 100.0 * ($pal.vy2 - $pal.vy1)
+                    Amp = 4.0 + (Get-Random -Minimum 0 -Maximum 100) / 100.0 * 16.0
+                    Ph = (Get-Random -Minimum 0 -Maximum 628) / 100.0
+                    Sp = 0.5 + (Get-Random -Minimum 0 -Maximum 100) / 100.0 * 1.2
+                    Rv = (Get-Random -Minimum -70 -Maximum 70) / 100.0
+                }
+                [void]$script:FxParts.Add($rec)
+            } catch { }
+        }
+    }
+
+    function Update-FxLayer {
+        try {
+            $root = $script:Win.Content
+            if ($null -eq $root) { return }
+            $rw = [double]$root.ActualWidth
+            $rh = [double]$root.ActualHeight
+            foreach ($cv in @($script:FxBig, $script:FxMini)) {
+                if ($null -eq $cv) { continue }
+                if ($null -ne $cv.Parent -and -not [object]::ReferenceEquals($cv.Parent, $root)) {
+                    [void]$cv.Parent.Children.Remove($cv)
+                }
+                if (-not [object]::ReferenceEquals($cv.Parent, $root)) {
+                    [void]$root.Children.Add($cv)
+                }
+                [System.Windows.Controls.Panel]::SetZIndex($cv, 900)
+                $cv.HorizontalAlignment = [System.Windows.HorizontalAlignment]::Left
+                $cv.VerticalAlignment = [System.Windows.VerticalAlignment]::Top
+                $cv.Margin = New-Object System.Windows.Thickness -ArgumentList @(0, 0, 0, 0)
+                if ($rw -gt 10) { $cv.Width = $rw }
+                if ($rh -gt 10) { $cv.Height = $rh }
+            }
+        } catch { }
+    }
+
+    function Start-Fx {
+        try {
+            Clear-Fx
+            Update-FxLayer
+            $miniOn = ($null -ne $script:MiniCard -and $script:MiniCard.Visibility -eq [System.Windows.Visibility]::Visible)
+            $n = 11
+            if ($miniOn) { $n = 7 }
+            Add-FxParts $script:FxBig 'big' $n
+            Add-FxParts $script:FxMini 'mini' 7
+
+        } catch { }
+    }
+
+    function Step-Fx {
+        try {
+            $script:FxSec = $script:FxSec + 0.04
+            $t = $script:FxSec
+            $miniOn = ($null -ne $script:MiniCard -and $script:MiniCard.Visibility -eq [System.Windows.Visibility]::Visible)
+            foreach ($p in $script:FxParts) {
+                if ($miniOn -and $p.Tag -eq 'big') { continue }
+                if (-not $miniOn -and $p.Tag -eq 'mini') { continue }
+                $p.Y = $p.Y + $p.Vy
+                if ($p.Y -gt ($p.H + 12)) {
+                    $p.Y = -12
+                    $p.X = Get-Random -Minimum 0 -Maximum ([int]$p.W)
+                }
+                $p.TT.Y = $p.Y
+                $p.TT.X = $p.X + [Math]::Sin($t * $p.Sp + $p.Ph) * $p.Amp
+                if ($null -ne $p.RT) {
+                    $na = [double]$p.RT.Angle + [double]$p.Rv
+                    if ($na -gt 360) { $na = $na - 360 }
+                    if ($na -lt -360) { $na = $na + 360 }
+                    $p.RT.Angle = $na
+                }
+            }
+            if ($t -gt $script:FxCheck) {
+                $script:FxCheck = $t + 45
+                $m = Get-FxMode
+                $need = $false
+                if ($m -ne $script:FxMode) { $script:FxMode = $m; $need = $true }
+                try {
+                    if ($null -ne $script:FxBig -and $script:FxBig.ActualWidth -gt 10) {
+                        $bw = [double]$script:FxBig.ActualWidth
+                        $bh = [double]$script:FxBig.ActualHeight
+                        foreach ($pp in $script:FxParts) {
+                            if ($pp.Tag -eq 'big' -and [Math]::Abs([double]$pp.W - $bw) -gt 6) { $need = $true }
+                        }
+                    }
+                } catch { }
+                if ($need) { Start-Fx }
+            }
+        } catch { }
+    }
+
+    function Init-Fx {
+        try {
+            $script:FxMode = Get-FxMode
+            Start-Fx
+            $script:FxTimer = New-Object System.Windows.Threading.DispatcherTimer
+            $script:FxTimer.Interval = [TimeSpan]::FromMilliseconds(40)
+            $script:FxTimer.Add_Tick({ Step-Fx })
+            $script:FxTimer.Start()
+            try {
+                $script:Win.Dispatcher.BeginInvoke([System.Windows.Threading.DispatcherPriority]::Background, [System.Action]({ try { Start-Fx } catch { } })) | Out-Null
+            } catch { }
+        } catch { }
+    }
+
     function Invoke-PetPlay {
         try {
             $script:QuoteIdx = ($script:QuoteIdx + 1) % $script:Quotes.Count
@@ -1646,6 +1976,8 @@ try {
         $res['ChipDone'] = (New-SolidBrush $chipD)
         $res['ChipIdle'] = (New-SolidBrush $chipI)
         $decoOn = ($name -eq 'tomato')
+        $script:FxTintA = [string]$p.soft
+        $script:FxTintB = [string]$p.pale
         foreach ($dn in @('DecoTitle','DecoTomato','DecoStar','DecoMiniTomato','DecoMiniStar','DecoLayer','DecoFest')) {
             try {
                 $el = $script:Win.FindName($dn)
@@ -1657,6 +1989,7 @@ try {
         }
         Set-SizeButtons
         try { Apply-Glass } catch { }
+        try { Start-Fx } catch { }
     }
 
     function Set-ThemeButtons {
@@ -2083,6 +2416,7 @@ public class GzBlurApi {
         }
         Set-SizeButtons
         Update-BgBlur
+        try { Start-Fx } catch { }
     }
 
     # 晃一下切迷你，再晃一下切回来
@@ -2706,6 +3040,12 @@ public class GzBlurApi {
 
     $script:BtnClose.Add_MouseLeftButtonUp({ $script:Win.Close() })
     $script:MiniClose.Add_MouseLeftButtonUp({ $script:Win.Close() })
+
+    # 鼠标进来才露设置/关闭，移开变回小番茄
+    Init-CornerIdle
+    Init-Fx
+    $script:Win.Add_MouseEnter({ Set-CornerMode $true })
+    $script:Win.Add_MouseLeave({ Set-CornerMode $false })
     $script:BtnSettings.Add_MouseLeftButtonUp({ Open-Settings })
     $script:MiniSettings.Add_MouseLeftButtonUp({ Open-Settings })
     $script:BtnSettingsClose.Add_MouseLeftButtonUp({ Close-Settings })
