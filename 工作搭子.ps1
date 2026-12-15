@@ -63,8 +63,8 @@ $script:Quotes = @(
 # ---------- 尺寸档位 ----------
 $script:Sizes = @{
     mini  = @{ w = 254; h = 158 }
-    mid   = @{ w = 332; h = 420 }
-    large = @{ w = 404; h = 446 }
+    mid   = @{ w = 332; h = 446 }
+    large = @{ w = 404; h = 472 }
 }
 $script:SettingsBox = @{ w = 340; h = 742 }
 
@@ -752,7 +752,15 @@ $xamlText = @'
           </Grid>
         </Border>
 
-        <Grid Margin="2,7,2,0">
+        <Grid x:Name="FestRow" Margin="2,6,2,0" Background="Transparent">
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+            <Image x:Name="DecoFest" Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,4,0"
+                   IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <TextBlock x:Name="TxtFest" Text="" FontSize="9.5" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Grid>
+
+        <Grid Margin="2,5,2,0">
           <TextBlock x:Name="TxtDate" Text="1月1日 周一" FontSize="9.5" Foreground="#B6A498" HorizontalAlignment="Left"/>
           <TextBlock x:Name="TxtHire" Text="" FontSize="9.5" Foreground="{DynamicResource AccentPale}" HorizontalAlignment="Right" Margin="0,0,17,0"/>
         </Grid>
@@ -884,11 +892,13 @@ $xamlText = @'
           <Border Grid.ColumnSpan="2" Background="{DynamicResource BarTrack}" CornerRadius="3"/>
           <Border x:Name="MiniBarFill" Grid.Column="0" CornerRadius="3" Background="{DynamicResource BarFillBg}"/>
         </Grid>
+
+        <TextBlock x:Name="MiniFest" Text="" FontSize="9" Foreground="{DynamicResource Accent}" Margin="1,5,58,0"/>
       </StackPanel>
 
       <!-- 右下角番茄酱 -->
       <Image x:Name="DecoMiniHeart" Width="12" Height="12" Stretch="Uniform" Opacity="0.85"
-             HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="18,0,0,9"
+             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,82,7"
              IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality">
         <Image.RenderTransform><RotateTransform Angle="-14"/></Image.RenderTransform>
       </Image>
@@ -1158,6 +1168,10 @@ try {
     $script:ChipState   = Req 'ChipState'
     $script:TxtDate     = Req 'TxtDate'
     $script:TxtHire     = Req 'TxtHire'
+    $script:TxtFest     = Req 'TxtFest'
+    $script:MiniFest    = Req 'MiniFest'
+    $script:DecoFest    = Req 'DecoFest'
+    $script:FestRow     = Req 'FestRow'
     $script:TxtToday    = Req 'TxtToday'
     $script:TxtMonth    = Req 'TxtMonth'
     $script:TxtTotal    = Req 'TxtTotal'
@@ -1302,6 +1316,7 @@ try {
         @('DecoTomato', 'tomato'),
         @('DecoStar', 'star'),
         @('DecoMiniTomato', 'tomato'),
+        @('DecoFest', 'tomato'),
         @('DecoMiniStar', 'star'),
         @('DecoMiniHeart', 'heart'),
         @('DpTomato1', 'tomato'), @('DpTomato2', 'tomato'), @('DpTomato3', 'tomato'),
@@ -1631,7 +1646,7 @@ try {
         $res['ChipDone'] = (New-SolidBrush $chipD)
         $res['ChipIdle'] = (New-SolidBrush $chipI)
         $decoOn = ($name -eq 'tomato')
-        foreach ($dn in @('DecoTitle','DecoTomato','DecoStar','DecoMiniTomato','DecoMiniStar','DecoLayer')) {
+        foreach ($dn in @('DecoTitle','DecoTomato','DecoStar','DecoMiniTomato','DecoMiniStar','DecoLayer','DecoFest')) {
             try {
                 $el = $script:Win.FindName($dn)
                 if ($null -ne $el) {
@@ -2094,6 +2109,64 @@ public class GzBlurApi {
         return '中号'
     }
 
+    # ---------------- 节日倒计时 ----------------
+    $script:FestList = @()
+    $script:FestDay = $null
+    $script:FestIdx = 0
+
+    function Build-FestList([datetime]$today) {
+        $raw = New-Object System.Collections.ArrayList
+        $lunar = $null
+        try { $lunar = New-Object System.Globalization.ChineseLunisolarCalendar } catch { }
+        $qing = @{ 2025 = 4; 2026 = 5; 2027 = 5; 2028 = 4; 2029 = 4; 2030 = 5; 2031 = 5; 2032 = 4 }
+        for ($y = $today.Year - 1; $y -le $today.Year + 2; $y++) {
+            foreach ($a in @(
+                @('元旦', 1, 1), @('情人节', 2, 14), @('劳动节', 5, 1),
+                @('国庆节', 10, 1), @('圣诞节', 12, 25))) {
+                try { [void]$raw.Add(@([string]$a[0], [datetime]::new($y, [int]$a[1], [int]$a[2]))) } catch { }
+            }
+            if ($qing.ContainsKey($y)) {
+                try { [void]$raw.Add(@('清明节', [datetime]::new($y, 4, [int]$qing[$y]))) } catch { }
+            }
+            if ($null -ne $lunar) {
+                foreach ($lm in @(@('春节', 1, 1), @('端午节', 5, 5), @('中秋节', 8, 15))) {
+                    try {
+                        $mm = [int]$lm[1]
+                        $lp = $lunar.GetLeapMonth($y)
+                        if ($lp -gt 0 -and $lp -le $mm) { $mm = $mm + 1 }
+                        $dt = $lunar.ToDateTime($y, $mm, [int]$lm[2], 0, 0, 0, 0)
+                        [void]$raw.Add(@([string]$lm[0], $dt.Date))
+                    } catch { }
+                }
+            }
+        }
+        $keep = New-Object System.Collections.ArrayList
+        foreach ($it in $raw) {
+            $d = ([datetime]$it[1]).Date
+            if ($d -ge $today.Date) { [void]$keep.Add(@([string]$it[0], $d)) }
+        }
+        return @($keep | Sort-Object @{ Expression = { $_[1] } })
+    }
+
+    function Show-Fest {
+        try {
+            if ($script:FestList.Count -eq 0) { $script:TxtFest.Text = ''; return }
+            if ($script:FestIdx -ge $script:FestList.Count) { $script:FestIdx = 0 }
+            $it = $script:FestList[$script:FestIdx]
+            $d = ([datetime]$it[1]).Date
+            $n = ($d - (Get-Date).Date).Days
+            if ($n -le 0) {
+                $t = [string]$it[0] + ' · 就是今天'
+            } elseif ($n -eq 1) {
+                $t = [string]$it[0] + ' · 明天就到'
+            } else {
+                $t = [string]$it[0] + ' · 还有 ' + $n + ' 天'
+            }
+            $script:TxtFest.Text = $t
+            try { if ($null -ne $script:MiniFest) { $script:MiniFest.Text = $t } } catch { }
+        } catch { }
+    }
+
     # ---------------- 刷新 ----------------
     function Update-UI {
         $now = Get-Date
@@ -2103,6 +2176,14 @@ public class GzBlurApi {
         # 日期 / 天气
         $weekMap = @('周日', '周一', '周二', '周三', '周四', '周五', '周六')
         $script:TxtDate.Text = $now.ToString('M月d日') + ' ' + $weekMap[[int]$now.DayOfWeek]
+
+        # 节日倒计时（每天重算一次，点一下可以往后翻）
+        if ($null -eq $script:FestDay -or $script:FestDay -ne $now.Date) {
+            $script:FestDay = $now.Date
+            $script:FestList = Build-FestList $now.Date
+            $script:FestIdx = 0
+            Show-Fest
+        }
 
         $isWeekend = ($now.DayOfWeek -eq [System.DayOfWeek]::Saturday -or $now.DayOfWeek -eq [System.DayOfWeek]::Sunday)
         $isRest = ($isWeekend -and (-not $c.weekendPay)) -or (Test-RestDay $now.Date)
@@ -2578,6 +2659,39 @@ public class GzBlurApi {
     $script:PetLayer.Add_MouseLeftButtonUp({
         Invoke-PetPlay
     })
+
+    # 点节日行 → 往后翻一个节日
+    $script:FestRow.Add_MouseLeftButtonDown({
+        param($s, $e)
+        try { $e.Handled = $true } catch { }
+    })
+    $script:FestRow.Add_MouseLeftButtonUp({
+        param($s, $e)
+        try { $e.Handled = $true } catch { }
+        try {
+            if ($script:FestList.Count -gt 1) {
+                $script:FestIdx = ($script:FestIdx + 1) % $script:FestList.Count
+                Show-Fest
+            }
+        } catch { }
+    })
+
+    if ($null -ne $script:MiniFest) {
+        $script:MiniFest.Add_MouseLeftButtonDown({
+            param($s, $e)
+            try { $e.Handled = $true } catch { }
+        })
+        $script:MiniFest.Add_MouseLeftButtonUp({
+            param($s, $e)
+            try { $e.Handled = $true } catch { }
+            try {
+                if ($script:FestList.Count -gt 1) {
+                    $script:FestIdx = ($script:FestIdx + 1) % $script:FestList.Count
+                    Show-Fest
+                }
+            } catch { }
+        })
+    }
 
     # 迷你卡上的角色也能点
     $script:MiniPet.Add_MouseLeftButtonDown({
